@@ -1,33 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
-import { DeferredDetails } from '../../ui/DeferredDetails'
 import { appendLog, logProblem } from '../../domain/bullets'
 import { normalizeWord, putEntry } from '../../domain/diary'
 import { TEXT_LIMIT } from '../../domain/limits'
 import { topics, type Reading } from '../../domain/types'
-import { readCast } from './casting'
-import { Diagram } from './Diagram'
+import { interpret } from './interpret'
+import { ReadingDetails } from './ReadingDetails'
 import type { Props } from './Oracle'
-import book from './book.json'
-
-function Passage({ item }: { item: (typeof book)[number] }) {
-  return (
-    <div className="oracle-passage">
-      <p lang="zh-Hant">{item.judgment}</p>
-      <p>{item.translation}</p>
-    </div>
-  )
-}
 
 export default function ReadingView(props: Props & { reading: Reading }) {
   const { reading, source } = props
-  const animate = !source?.reading
   const { lines, topic, question } = reading
-  const { primary, related, after, moving, focus, rule, useRelated, special } = readCast(lines)
-  const first = book[primary - 1],
-    second = book[related - 1]
-  const main = useRelated && !special ? second : first
-  const passages = special ? [first.lines[6]] : focus.map((i) => main.lines[i])
+  const topicIndex = topics.indexOf(topic)
+  const result = interpret(lines)
+  const { first, second, main, moving, tips } = result
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     heading.current?.closest('dialog')?.scrollTo(0, 0)
@@ -35,98 +20,48 @@ export default function ReadingView(props: Props & { reading: Reading }) {
   }, [])
   return (
     <>
-      <p className="oracle-meta">
-        {topic} · {moving.length ? '변효 ' + moving.map((i) => i + 1 + '효').join(', ') : '변효 없음'}
-      </p>
       <h3 className="oracle-question" ref={heading} tabIndex={-1}>
         {question}
       </h3>
-      <div className="oracle-pair">
-        <div>
-          본괘
-          <Diagram lines={lines} animate={animate} />
-          <strong>
-            {primary}. {first.name}
-          </strong>
-          {first.hanja} · {first.meaning}
-        </div>
-        {moving.length > 0 && (
-          <>
-            <ArrowRight size={18} aria-hidden />
-            <div>
-              지괘
-              <Diagram lines={after} mark={false} animate={animate} />
-              <strong>
-                {related}. {second.name}
-              </strong>
-              {second.hanja} · {second.meaning}
-            </div>
-          </>
-        )}
-      </div>
       <div className="oracle-guidance">
-        <h3>
-          {topic} 풀이{main === second && primary !== related && ' · 지괘 중심'}
-        </h3>
-        <p>
-          {main.advice[0]} {topic !== '종합' && main.advice[topics.indexOf(topic)]}
-        </p>
-        {moving.length > 0 && main === first && (
-          <p className="oracle-next">
-            지괘 · {second.name}　{second.advice[topics.indexOf(topic)]}
+        <div className="oracle-overview">
+          <p className="oracle-meta">
+            {topic} 풀이 · {first.name}
           </p>
-        )}
-        <p>{main.action}</p>
-      </div>
-      <h3>읽을 대목</h3>
-      <p className="oracle-rule">{rule}</p>
-      {passages.length ? (
-        passages.map(({ original, gloss }, i) => (
-          <div key={original} className="oracle-passage">
-            <b>
-              {main.name} · {special ? (primary === 1 ? '용구' : '용육') : focus[i] + 1 + '효'}
-              {passages.length === 2 && i === 0 ? ' · 중심' : ''}
-            </b>
-            <p lang="zh-Hant">{original}</p>
-            <p>{gloss}</p>
-          </div>
-        ))
-      ) : (
-        <>
-          <Passage item={main} />
-          {moving.length === 3 && <Passage item={second} />}
-        </>
-      )}
-      <DeferredDetails summary="괘사와 여섯 효 살펴보기">
-        {() => (
+          <strong>{first.headline}</strong>
+          <h3>오늘 할 수 있는 일</h3>
+          <p>{main.action}</p>
+        </div>
+        <h3>지금의 상황</h3>
+        <p>
+          {first.scene} {topic !== '종합' && first.advice[topicIndex]}
+        </p>
+        {moving.length > 0 ? (
           <>
-            <p className="oracle-rule">아래에서부터 {lines.join(' · ')}. 6과 9는 변효입니다.</p>
-            {[first, ...(moving.length ? [second] : [])].map((item) => (
-              <div key={item.name}>
-                <h3>
-                  {item.name} · {item.meaning}
-                </h3>
-                <Passage item={item} />
-                {item.lines.slice(0, 6).map(({ original, gloss }, i) => (
-                  <div key={original} className="oracle-passage">
-                    <b>
-                      {i + 1}효 {moving.includes(i) && item === first ? '· 변효' : ''}
-                    </b>
-                    <p lang="zh-Hant">{original}</p>
-                    <p>{gloss}</p>
-                  </div>
-                ))}
-              </div>
+            <h3>변화의 실마리</h3>
+            {tips.map((tip) => (
+              <p key={tip}>{tip}</p>
             ))}
-            <small>
-              《주역》 경문 · 위키문헌 수록본. 한국어는 짧은 의역이며, 읽을 대목은 주희의 변점법을 따릅니다.
-            </small>
+            <h3>
+              앞으로의 방향 <span>{second.name}</span>
+            </h3>
+            <p>
+              {second.scene} {topic !== '종합' && second.advice[topicIndex]}
+            </p>
+          </>
+        ) : (
+          <>
+            <h3>앞으로의 방향</h3>
+            <p>이번 점괘는 변화가 없어 지금 상황에 초점을 맞춰 읽어요. {first.advice[0]}</p>
           </>
         )}
-      </DeferredDetails>
+        <h3>주의할 점</h3>
+        <p>{main.caution}</p>
+      </div>
+      <ReadingDetails lines={lines} result={result} animate={!source?.reading} />
       <h3>나의 생각</h3>
       <p>{main.prompt}</p>
-      <NoteEditor {...props} names={first.name + (primary !== related ? ' → ' + second.name : '')} />
+      <NoteEditor {...props} names={first.name + (moving.length ? ' → ' + second.name : '')} />
     </>
   )
 }

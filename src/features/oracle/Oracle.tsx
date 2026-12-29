@@ -3,7 +3,7 @@ import { Dialog } from '../../ui/Dialog'
 import { normalizeWord } from '../../domain/diary'
 import { TEXT_LIMIT } from '../../domain/limits'
 import { topics, type Word, type Reading, type ViewProps, type Change } from '../../domain/types'
-import { changing, sum, toss } from './casting'
+import { sum, toss } from './casting'
 import { Diagram } from './Diagram'
 import './oracle.css'
 
@@ -127,9 +127,9 @@ export default function Oracle(props: Props) {
                 </div>
                 <p className="oracle-rule">
                   {manual
-                    ? '동전 세 닢을 여섯 번 던집니다. 던질 때마다 아래부터 한 효씩 쌓입니다.'
-                    : '동전 세 닢을 여섯 번 던지는 과정을 한 번에 진행합니다.'}{' '}
-                  풀이는 질문 분야와 점괘에 따라 정해집니다.
+                    ? '동전 세 닢을 여섯 번 던져요. 던질 때마다 아래에서부터 한 줄씩 쌓여요.'
+                    : '동전 세 닢을 여섯 번 던지는 과정을 한 번에 진행해요.'}{' '}
+                  선택한 분야와 점괘에 맞춰 준비된 풀이를 보여 드려요.
                 </p>
               </>
             ) : (
@@ -140,13 +140,20 @@ export default function Oracle(props: Props) {
                 </div>
                 <div className="oracle-coins" key={rounds.length}>
                   {last.map((n, i) => (
-                    <span key={i}>{n === 2 ? '陰' : '陽'}</span>
+                    <span key={i}>{n === 2 ? '음' : '양'}</span>
                   ))}
                 </div>
                 <p className="oracle-meta" role="status">
                   {rounds.length} / 6　{last.join(' + ')} = {sum(last)} ·{' '}
-                  {['노음', '소양', '소음', '노양'][sum(last) - 6]}
-                  {changing(sum(last)) ? ' (변효)' : ''}
+                  {
+                    ['끊긴 줄 → 이어진 줄', '이어진 줄 유지', '끊긴 줄 유지', '이어진 줄 → 끊긴 줄'][
+                      sum(last) - 6
+                    ]
+                  }
+                </p>
+                <p className="oracle-rule">
+                  음은 2점, 양은 3점이에요. 합이 6이나 9면 줄 옆에 점이 찍혀요. 결과를 볼 때 이 줄의 모양이
+                  바뀌어요.
                 </p>
               </>
             )}
