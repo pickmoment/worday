@@ -1,0 +1,134 @@
+.wb,
+.wb .wb-cloud,
+.wb .wb-box {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.wb .wb-cloud {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 6px;
+}
+
+.wb h3,
+.wb p {
+  margin: 0;
+}
+
+.wb p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.wb .wb-box {
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--soft);
+}
+
+.wb .wb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wb button,
+.wb .wb-choice label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.wb button {
+  flex: 1 1 auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.wb button:enabled:hover,
+.wb button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.wb button[aria-pressed='true']::before {
+  content: '✓';
+}
+
+.wb button.wb-primary {
+  color: var(--paper);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.wb button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wb input[type='password'] {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+  padding: 8px 12px;
+}
+
+.wb .wb-list {
+  display: grid;
+  gap: 6px;
+  max-height: 205px;
+  overflow: auto;
+}
+
+.wb .wb-choice {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.wb .wb-choice label {
+  justify-content: flex-start;
+}
+
+.wb .wb-choice input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+
+.wb .wb-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+
+.wb .wb-pair b {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.wb p[role='status'] {
+  color: var(--accent);
+  font-weight: 600;
+}

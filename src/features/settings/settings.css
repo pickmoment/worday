@@ -1,0 +1,128 @@
+.wd-settings {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.wd-settings h3 {
+  color: var(--ink);
+  font: 700 17px/1.6 var(--serif);
+  margin: 0 0 8px;
+}
+
+.wd-settings > .wb,
+.wd-install {
+  border-block-start: 1px solid var(--line);
+  padding-block: 16px;
+}
+
+.wd-settings .wb h3 {
+  margin: 0;
+}
+
+.wd-preferences > div,
+.wd-delete > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wd-settings .wd-preferences button,
+.wd-settings .wd-remove,
+.wd-delete button,
+.wd-install summary,
+.wd-delete label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.wd-settings .wd-preferences > div button,
+.wd-settings .wd-delete > div button {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wd-settings .wd-preferences button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.wd-install {
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+}
+
+.wd-install summary {
+  list-style: none;
+  justify-content: start;
+  font-weight: 600;
+}
+
+.wd-install summary::-webkit-details-marker {
+  display: none;
+}
+.wd-install summary svg:last-child {
+  margin-left: auto;
+}
+.wd-install[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.wd-install p,
+.wd-delete p {
+  color: var(--muted);
+  margin: 8px 0 12px;
+}
+
+.wd-install strong {
+  color: var(--ink);
+  margin-right: 6px;
+}
+.wd-settings .wd-remove {
+  margin-top: 8px;
+  color: var(--accent);
+}
+
+.wd-delete label {
+  justify-content: start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.wd-delete input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.wd-settings .wd-delete button:last-child {
+  background: var(--accent);
+  color: var(--paper);
+}
+.wd-delete button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.wd-preferences + .wd-preferences {
+  margin-block: 16px;
+}

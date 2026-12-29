@@ -1,0 +1,57 @@
+.log-item .priority-mark,
+.plan-line .priority-mark {
+  position: absolute;
+  right: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: var(--mark-width, 32px);
+  min-width: 0;
+  padding-right: 2px;
+  color: var(--accent);
+}
+.log-item .priority-mark {
+  top: 0;
+  height: var(--pitch);
+}
+.plan-line .plan-main {
+  position: relative;
+}
+.plan-line .priority-mark {
+  right: calc(100% - 6px);
+  height: 100%;
+}
+.plan-line .plan-main .plan-check {
+  margin-left: 6px;
+  width: 38px;
+  min-width: 38px;
+  padding-right: 6px;
+}
+.priority-mark svg {
+  pointer-events: none;
+  transition: opacity 110ms ease;
+}
+.priority-mark[aria-pressed='false'] svg {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .priority-mark[aria-pressed='false']:hover svg {
+    opacity: 0.36;
+  }
+}
+.priority-mark[aria-pressed='false']:is(:focus-visible, :active) svg {
+  opacity: 0.55;
+}
+.priority-mark:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 800px) {
+  .day,
+  .monthly-plans {
+    --mark-width: clamp(26px, calc(var(--pad) + 8px), 32px);
+  }
+  .day .paper-lines,
+  .day .past-lines {
+    margin-left: max(0px, 18px - var(--pad));
+  }
+}

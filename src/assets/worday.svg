@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88">
+  <defs>
+    <linearGradient id="paper">
+      <stop stop-color="#fff2d4"/>
+      <stop offset=".39" stop-color="#fff9e8"/>
+      <stop offset=".50" stop-color="#e6cf9e"/>
+      <stop offset=".62" stop-color="#fff3d6"/>
+      <stop offset="1" stop-color="#fff9e9"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#f9d599"/>
+      <stop offset="1" stop-color="#d69f5b"/>
+    </linearGradient>
+    <clipPath id="scene">
+      <path d="M52 14Q71 2 93 6V66Q71 61 52 74Z"/>
+    </clipPath>
+  </defs>
+  <style>
+    .mini {display:none}
+    @media (max-width: 20px) {
+      .mini {display:inline}
+      .book {display:none}
+    }
+  </style>
+  <!-- Pixel-aligned fold and bullets for a 16px browser tab. -->
+  <svg class="mini" width="100" height="88" viewBox="0 0 16 14">
+    <path fill="#fff4d6" d="M1 2Q4 1 7 3V13Q5 11 1 11Z M8 3Q12 1 15 2V11Q11 11 8 13Z"/>
+    <path fill="#22483e" d="M2 4H3V5H2Z M4 4H6V5H4Z M2 7H3V8H2Z M4 7H6V8H4Z"/>
+    <circle cx="12" cy="5" r="2" fill="#d65931"/>
+    <path fill="#427365" d="M8 8Q11 9 15 6V10Q11 10 8 11Z"/>
+  </svg>
+  <g class="book">
+    <g>
+      <path fill="url(#edge)" d="M2 13H4V69Q26 64 47 77H53Q74 64 96 69V13H98Q100 13 100 16V73Q100 76 97 76Q72 73 54 82H46Q28 73 3 76Q0 76 0 73V16Q0 13 2 13Z"/>
+      <path fill="#e26c43" d="M25 63L35 65V87L30 82L25 85Z"/>
+    </g>
+    <path fill="url(#paper)" d="M48 14Q32 2 10 5Q7 5.5 7 9V63Q7 66 10 65.5Q30 62 48 74Z M52 14Q68 2 90 5Q93 5.5 93 9V63Q93 66 90 65.5Q70 62 52 74Z"/>
+    <g fill="#254b42">
+      <circle cx="17" cy="22" r="3.3"/>
+      <circle cx="17" cy="36" r="3.3"/>
+      <circle cx="17" cy="50" r="3.3"/>
+    </g>
+    <g fill="none" stroke="#254b42" stroke-width="4.5" stroke-linecap="round">
+      <path d="M26 22Q33 23 39 26 M26 36Q31 36.6 35 38"/>
+      <path d="M26 50Q33 51 39 54"/>
+    </g>
+    <g clip-path="url(#scene)">
+      <circle cx="75.5" cy="28" r="10.6" fill="#d65931"/>
+      <path fill="#99b3a2" d="M52 49Q60 43 67 39T82 39L94 44V70H52Z"/>
+      <path fill="#51786e" d="M52 53Q71 50 82 41L94 32V71H52Z"/>
+      <path fill="#244d44" d="M51 47Q63 47 72 52T94 58V70L51 76Z"/>
+      <path fill="#ffedc9" d="M52 69Q71 57 93 62V68L52 75Z"/>
+    </g>
+  </g>
+</svg>

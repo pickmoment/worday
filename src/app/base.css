@@ -1,0 +1,178 @@
+@font-face {
+  font-family: 'Nanum Pen';
+  src: url('@fontsource/nanum-pen-script/files/nanum-pen-script-korean-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gowun Batang';
+  src: url('@fontsource/gowun-batang/files/gowun-batang-korean-700-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root {
+  --pen: 'Nanum Pen', var(--serif);
+  --desk: light-dark(#381f15a6, #191611df);
+  --rule: light-dark(#b8c3bd99, #e8dfc52e);
+  color-scheme: light;
+  --paper: #fffdf6;
+  --surface: #f8f5ed;
+  --soft: #f3ecde;
+  --ink: #343831;
+  --muted: #716757;
+  --line: #ded9cc;
+  --accent: #98442c;
+  --sage: #385c51;
+  --serif: Georgia, 'Gowun Batang', Batang, serif;
+  font:
+    15px/1.6 'Pretendard',
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background:
+    linear-gradient(115deg, #f6dfb319, transparent 55%, #533b1f0c),
+    linear-gradient(var(--desk), var(--desk)),
+    url('../assets/oak.webp') center top/cover;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+  }
+}
+@supports (color: light-dark(black, white)) {
+  :root {
+    --surface: light-dark(#f8f5ed, #22251f);
+    --paper: light-dark(#fbf6e8, #303029);
+    --soft: light-dark(#f3ecde, #393931);
+    --ink: light-dark(#302e27, #f6efdb);
+    --muted: light-dark(#716757, #c1bba8);
+    --line: light-dark(#ded9cc, #525448);
+    --accent: light-dark(#98442c, #ffab81);
+    --sage: light-dark(#385c51, #b0c99a);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  position: relative;
+  min-height: 100vh;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+svg {
+  flex-shrink: 0;
+  display: block;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.icon-button:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--soft);
+}
+.wait,
+.notice {
+  padding: 24px 8px;
+  color: var(--muted);
+  text-align: center;
+}
+.notice {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.notice button,
+.local-hint button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent);
+}
+body:has(.dialog[open]) {
+  overflow: hidden;
+}
+.dialog {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  width: min(560px, 100% - 24px);
+  padding: 0;
+  border-radius: 6px;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 12px 65px #251e1a2b;
+}
+.dialog::backdrop {
+  background: #211e1a59;
+  backdrop-filter: blur(3px);
+}
+.dialog-inner {
+  padding: 16px clamp(16px, 5vw, 30px) 30px;
+}
+.dialog-inner > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.dialog h2 {
+  font: 700 23px/1.6 var(--serif);
+}
+.primary {
+  background: var(--sage);
+  color: var(--paper);
+  padding: 7px 16px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

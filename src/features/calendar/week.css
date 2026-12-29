@@ -1,0 +1,151 @@
+.week-book .right-page::before {
+  background: none;
+}
+.week-book .cal-row > span:first-of-type {
+  white-space: pre-wrap;
+}
+.week-tasks header,
+.week-reflection header,
+.week-task,
+.week-tasks summary,
+.week-tasks button {
+  display: flex;
+  align-items: center;
+}
+
+.week-tasks header,
+.week-reflection header {
+  justify-content: space-between;
+  min-height: 50px;
+  gap: 8px;
+  border-bottom: 1px solid var(--leaf);
+}
+
+.week-book h2 {
+  font: 700 clamp(20px, 2vw, 25px)/1.4 var(--serif);
+}
+.week-tasks button,
+.week-reflection button {
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.week-tasks header button {
+  gap: 5px;
+  color: var(--leaf);
+}
+.week-task {
+  border-bottom: 1px solid var(--rule);
+  min-height: 50px;
+}
+.week-task time {
+  color: var(--muted);
+  font: 14px var(--serif);
+  min-width: 40px;
+}
+.week-task .week-check {
+  flex: 1;
+  justify-content: start;
+  text-align: left;
+  white-space: pre-wrap;
+  gap: 10px;
+  padding-block: 5px;
+  color: var(--ink);
+  font: 400 24px/1.3 var(--pen);
+}
+.week-check > span {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--leaf);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.week-check[aria-pressed='true'] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.week-check[aria-pressed='true'] span {
+  background: var(--leaf);
+  color: var(--paper);
+}
+.week-task button:enabled:hover,
+.week-tasks header button:hover,
+.week-reflection button:hover,
+.week-tasks summary:hover {
+  color: var(--accent);
+}
+
+.week-tasks p,
+.week-reflection [role='alert'] {
+  font-size: 14px;
+  margin-top: 8px;
+  color: var(--accent);
+}
+.week-tasks .week-empty {
+  height: 100px;
+  background: repeating-linear-gradient(transparent 0 49px, var(--rule) 49px 50px);
+}
+.week-tasks summary {
+  min-height: 44px;
+  cursor: pointer;
+  gap: 7px;
+  list-style: none;
+  font-size: 14px;
+  color: var(--leaf);
+}
+.week-tasks summary::-webkit-details-marker {
+  display: none;
+}
+.week-tasks details[open] summary svg {
+  transform: rotate(180deg);
+}
+.week-reflection {
+  margin-top: 12px;
+}
+.week-reflection button[type='submit'] {
+  color: var(--leaf);
+  font-weight: 700;
+}
+.week-reflection textarea {
+  --line-height: 36px;
+  display: block;
+  width: 100%;
+  min-height: calc(3 * var(--line-height));
+  resize: none;
+  field-sizing: content;
+  padding: 0 4px;
+  border: none;
+  border-radius: 0;
+  color: var(--ink);
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--line-height) - 1px),
+      var(--rule) calc(var(--line-height) - 1px) var(--line-height)
+    )
+    local;
+  font: 400 24px/var(--line-height) var(--pen);
+}
+.week-reflection textarea:focus-visible {
+  outline: none;
+  caret-color: var(--accent);
+}
+.week-book .cal-plan {
+  background: none;
+  box-shadow: none;
+  padding: 6px 0;
+  border-top: 1px dashed var(--rule);
+}
+@media (max-width: 800px) {
+  .week-book .right-page {
+    padding-top: 20px;
+  }
+  .week-book .week-task time {
+    font-size: 13px;
+    min-width: 35px;
+  }
+  .week-task .week-check {
+    gap: 7px;
+    font-size: 22px;
+  }
+}

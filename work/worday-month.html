@@ -1,0 +1,277 @@
+<div id="wd-month" class="viz-dotted-background" lang="ko">
+  <section class="wm-paper" aria-label="워데이 다이어리">
+    <header>
+      <div class="wm-logo">worday<span>.</span></div>
+      <svg viewBox="0 0 118 64" aria-hidden="true">
+        <g fill="none" stroke="var(--leaf)" stroke-linecap="round" stroke-width="1.7"><path d="M11 50Q50 24 94 27M40 35Q51 26 52 12M67 29Q81 25 90 12M40 35Q56 32 61 43"/></g>
+        <g fill="var(--leaf)"><path d="M36 36Q18 39 18 18Q36 20 36 36M49 25Q48 4 68 6Q65 19 49 25M76 26Q83 4 102 8Q96 22 76 26M32 39Q44 37 46 56Q32 52 32 39M80 28Q94 14 110 37Q90 39 80 28"/></g>
+        <g fill="var(--fruit)"><ellipse cx="63" cy="45" rx="14" ry="12" transform="rotate(-15 63 45)"/><circle cx="87" cy="39" r="9"/></g>
+        <path d="M55 43l3-4m25-1 2-3" fill="none" stroke="var(--wash)" stroke-linecap="round" stroke-width="2.5"/>
+      </svg>
+    </header>
+    <nav aria-label="보기 단위"><button data-mode="month">월간</button><button data-mode="week">주간</button><button data-mode="day">일간</button></nav>
+    <div class="wm-bar">
+      <button id="wm-prev" aria-label="이전 달">‹</button><h2 id="wm-title" aria-live="polite"></h2><button id="wm-next" aria-label="다음 달">›</button>
+      <button id="wm-now">이번 달</button>
+    </div>
+    <div id="wm-goal"><span>소설 한 권 읽기</span><span id="wm-count"></span></div>
+    <div id="wm-month">
+    <div class="wm-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="wm-grid" role="group" aria-labelledby="wm-title"></div>
+    <div class="wm-detail" aria-live="polite">
+      <div class="wm-caption"><button id="wm-open"></button><button id="wm-clear" hidden></button></div>
+      <div class="wm-words"></div>
+    </div>
+    </div>
+    <div id="wm-week" hidden>
+      <div id="wm-rows"></div>
+      <label id="wm-plan">다음에 읽을 때는
+        <select aria-label="다음 독서 계획" class="cursor-interaction"><option>점심 먹고 두 쪽 읽기</option><option>자기 전에 한 쪽 읽기</option><option>출근길에 다섯 쪽 읽기</option></select>
+      </label>
+    </div>
+    <div id="wm-day" hidden>
+      <div id="wm-lines" aria-live="polite"></div>
+      <div class="wm-suggest"></div>
+      <form><input aria-label="단어 직접 적기" maxlength="60" placeholder="다른 단어 적기" autocomplete="off"><button type="submit">추가</button></form>
+      <div id="wm-act"><span></span><button></button></div>
+    </div>
+  </section>
+</div>
+<style>
+#wd-month{display:flex;justify-content:center;padding:14px 0;container-type:inline-size}
+#wd-month *{box-sizing:border-box}
+#wd-month .wm-paper{--paper:light-dark(#fffcf4,#292925);--ink:light-dark(#373e3a,#f4ecda);--dim:light-dark(#827969,#b8b1a3);--faint:light-dark(#dcd6c7,#49483e);--warm:light-dark(#aa4925,#ffc098);--wash:light-dark(#ffe7cd,#62432c);--leaf:light-dark(#657752,#a5b88d);--fruit:light-dark(#e87b35,#f8a156);--cool:light-dark(#566e88,#a6c9ed);--serif:"Noto Serif KR",Batang,"AppleMyungjo",serif;background:var(--paper);color:var(--ink);width:min(100%,640px);padding:12px clamp(5px,4cqw,30px) 17px;border:1px solid var(--faint);border-radius:16px;box-shadow:0 5px 15px #2416020b;font:14px/1.4 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#wd-month button{border:0;background:transparent;color:inherit;padding:0;font:inherit;min-width:0;min-height:44px}
+#wd-month [hidden]{display:none!important}
+#wd-month header,#wd-month .wm-bar,#wd-month .wm-caption{display:flex;align-items:center}
+#wd-month header{justify-content:space-between;padding:0 9px}
+#wd-month header svg{width:90px}
+#wd-month .wm-logo{font:italic bold 27px Georgia,serif;letter-spacing:-1.6px}
+#wd-month .wm-logo span{color:var(--fruit)}
+#wd-month .wm-bar{margin:0 0 10px}
+#wd-month .wm-bar button{font:26px Georgia,serif;min-width:44px}
+#wd-month .wm-bar button:disabled{opacity:.27}
+#wd-month #wm-now{margin-left:auto;font:13px sans-serif;color:var(--dim);padding:0 9px}
+#wd-month h2,#wd-month h3{margin:0;color:inherit;letter-spacing:-.045em;font:500 22px/1.4 var(--serif)}
+#wd-month .wm-week,#wd-month .wm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+#wd-month .wm-week{color:var(--dim);font-size:12px;padding-bottom:9px}
+#wd-month .wm-week span:first-child{color:var(--warm)}
+#wd-month .wm-week span:last-child{color:var(--cool)}
+#wd-month .wm-grid{background:var(--faint);row-gap:1px;border-block:1px solid var(--faint)}
+#wd-month .wm-grid>*{background:var(--paper);height:clamp(57px,11cqw,70px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+#wd-month .wm-grid .wm-number{position:relative;font:15px Georgia,serif;color:var(--dim)}
+#wd-month .wm-grid .wm-written .wm-number{color:var(--ink)}
+#wd-month .wm-grid :nth-child(7n+1) .wm-number{color:var(--warm)}
+#wd-month .wm-grid :nth-child(7n) .wm-number{color:var(--cool)}
+#wd-month .wm-grid button:disabled .wm-number{opacity:.4}
+#wd-month .wm-grid [aria-current] .wm-number:after{content:'';background:var(--fruit);width:5px;height:5px;border-radius:50%;position:absolute;right:-8px;top:1px}
+#wd-month .wm-grid [aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px var(--fruit);border-radius:9px}
+#wd-month .wm-rep{font:500 var(--wsize,clamp(12px,2.55cqw,15px))/20px var(--serif);width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:21px;letter-spacing:-.055em}
+#wd-month .wm-hit .wm-rep{text-decoration:underline 2px var(--fruit);text-underline-offset:3px}
+#wd-month .wm-detail{padding:8px 9px 0}
+#wd-month .wm-caption{gap:8px;justify-content:space-between;min-height:44px;flex-wrap:wrap}
+#wd-month h3{font-size:17px}
+#wd-month #wm-clear{font-size:12px;color:var(--warm)}
+#wd-month .wm-words{display:flex;gap:5px 9px;align-items:center;flex-wrap:wrap;min-height:44px;color:var(--dim)}
+#wd-month .wm-words button{font:16px var(--serif);background:var(--paper);border:1px solid var(--faint);border-radius:22px;color:var(--ink);padding:0 14px}
+#wd-month .wm-words [aria-pressed=true]{background:var(--wash);border-color:var(--fruit)}
+#wd-month .wm-words [aria-pressed=true]:before{content:'✓ ';font:12px sans-serif}
+#wd-month nav{display:flex;border-bottom:1px solid var(--faint);margin:0 0 7px}
+#wd-month nav button{flex:1;color:var(--dim)}
+#wd-month nav [aria-pressed=true]{box-shadow:inset 0 -2px var(--warm);color:var(--warm);font-weight:bold}
+#wd-month #wm-goal,#wd-month #wm-plan,#wd-month #wm-act,#wd-month form{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 6px 14px;flex-wrap:wrap}
+#wd-month #wm-goal{font-size:13px;color:var(--leaf)}
+#wd-month #wm-goal span:first-child:before,#wd-month .wm-read .wm-number:before,#wd-month #wm-rows .wm-read:after{content:'';display:inline-block;width:9px;height:13px;background:var(--leaf);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);margin-right:7px}
+#wd-month .wm-read .wm-number:before{position:absolute;right:100%;margin-right:4px;width:6px;height:10px;top:3px}
+#wd-month #wm-open{font:17px var(--serif)}
+#wd-month #wm-rows button{width:100%;display:grid;grid-template-columns:66px 1fr 15px;align-items:center;gap:6px;text-align:left;border-top:1px solid var(--faint);padding:10px 8px;min-height:51px}
+#wd-month #wm-rows button[aria-current]{background:var(--wash);border-radius:6px}
+#wd-month #wm-rows button:disabled{opacity:.55}
+#wd-month #wm-rows span:first-child{color:var(--dim);font-size:13px}
+#wd-month #wm-rows span+span{font:15px/1.6 var(--serif);overflow-wrap:anywhere}
+#wd-month #wm-plan,#wd-month #wm-act{margin:13px 6px 0;border-top:1px solid var(--faint);padding-top:12px}
+#wd-month select,#wd-month input{font:16px sans-serif;max-width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--faint);padding:7px;border-radius:8px;min-height:44px}
+#wd-month input{flex:1}
+#wd-month #wm-lines{display:flex;flex-wrap:wrap;align-content:flex-start;min-height:144px;background:repeating-linear-gradient(transparent 0 47px,var(--faint) 47px 48px);margin:12px 8px 22px;gap:0 16px;font:20px/48px var(--serif);overflow-wrap:anywhere}
+#wd-month #wm-lines button{max-width:100%;overflow-wrap:anywhere;line-height:48px}
+#wd-month .wm-suggest{display:flex;gap:7px;flex-wrap:wrap;margin:0 6px 14px}
+#wd-month .wm-suggest button,#wd-month form button,#wd-month #wm-act button{padding:0 13px;border:1px solid var(--faint);border-radius:22px}
+#wd-month .wm-suggest [aria-pressed=true],#wd-month #wm-act [aria-pressed=true]{color:var(--warm);background:var(--wash)}
+#wd-month #wm-act button{background:var(--leaf);color:var(--paper)}
+#wd-month .wm-words button{overflow-wrap:anywhere;max-width:100%}
+#wd-month #wm-clear{overflow-wrap:anywhere}
+@container(max-width:365px){#wd-month .wm-paper{padding-inline:4px}#wd-month .wm-words button{font-size:14px;padding-inline:11px}#wd-month h2{font-size:20px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('wd-month'),q=s=>root.querySelector(s);
+const diary={
+ '2026-12':{1:['첫눈','퇴근길','눈사람'],2:['늦잠','지각','버스'],3:['야근','대리님','귤 두 알'],5:['산책','한강','찬 바람'],6:['엄마','집밥','낮잠'],8:['라떼','창가','햇살'],10:['목도리','첫 개시'],11:['약속','민지','파스타'],12:['서점','시집','산책'],14:['월요일','커피'],16:['포근함','전기장판','귤 두 알'],18:['눈길','발자국','퇴근길'],19:['늦잠','꿈'],20:['산책','호수','오리'],22:['버스','이어폰'],24:['케이크','촛불','동생'],25:['선물','엄마','장갑'],27:['대청소','후련함'],29:['퇴근길','귤 두 알','시린 손']},
+ '2026-11':{1:['노을','버스'],3:['은행잎','퇴근길'],5:['커피','회의'],7:['전시','친구'],10:['산책','단풍'],12:['고구마','아침'],15:['늦잠','집밥'],16:['엄마 집','귤 두 알','전기장판'],17:['약속','영화'],20:['야근','택시'],22:['산책','바람'],26:['목도리','첫 추위'],28:['라디오','청소'],30:['달빛','퇴근길']}
+};
+const present=2026*12+11,dayNames='일월화수목금토';
+let month=present,day=29,match='',mode='month';
+const read=new Map([5,8,12,16,22,28].map(d=>[d,'두 쪽 읽기']));
+diary['2026-12'][28]=['점심','벤치'];
+const tabs=Array.from(root.querySelectorAll('[data-mode]'));
+const plan=q('select'),input=q('input'),drafts=new Map();
+const today=new Date(2026,11,29);
+const stamp=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+const current=()=>new Date(year(),num()-1,day);
+const addDays=(t,n)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
+const sameDec=t=>stamp(t)==='2026-12';
+const written=t=>{
+ const d=t.getDate(),list=diary[stamp(t)]?.[d]||[];
+ return sameDec(t)&&read.has(d)?[...new Set([...list,read.get(d)])]:list;
+};
+const dateLabel=t=>(t.getMonth()+1)+'월 '+t.getDate()+'일';
+const year=()=>Math.floor(month/12),num=()=>month%12+1;
+const entries=()=>diary[year()+'-'+String(num()).padStart(2,'0')]||{};
+const days=()=>new Date(year(),num(),0).getDate();
+function action(b,fn){b.classList.add('cursor-interaction');b.onclick=fn;return b}
+function update(){
+ render();
+ window.openai?.setWidgetState?.({modelContent:null,privateContent:{month,day,mode,read:[...read],plan:plan.selectedIndex}})?.catch(()=>{});
+}
+function jump(n){
+ month=n;day=month===present?29:Math.max(1,...Object.keys(entries()).map(Number));match='';update();
+}
+function go(t,view){
+ if(t>today)t=today;
+ month=t.getFullYear()*12+t.getMonth();day=t.getDate();mode=view;match='';update();
+}
+function move(dir){
+ if(mode==='month')jump(month+dir);
+ else go(addDays(current(),dir*(mode==='week'?7:1)),mode);
+}
+function render(){
+ const t=current(),start=addDays(t,-t.getDay()),end=addDays(start,6);
+ const week=mode==='week',daily=mode==='day';
+ for(const tab of tabs){
+  tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
+  q('#wm-'+tab.dataset.mode).hidden=tab.dataset.mode!==mode;
+ }
+ const unit=daily?'날':week?'주':'달';
+ q('#wm-prev').setAttribute('aria-label','이전 '+unit);q('#wm-next').setAttribute('aria-label','다음 '+unit);
+ q('#wm-title').textContent=daily?dateLabel(t)+' '+dayNames[t.getDay()]+'요일':week?dateLabel(start)+' – '+dateLabel(end):year()+'년 '+num()+'월';
+ q('#wm-now').textContent=daily?'오늘':week?'이번 주':'이번 달';
+ q('#wm-next').disabled=daily?t>=today:week?end>=today:month>=present;
+ q('#wm-prev').disabled=month<=1900*12;
+ const dates=Array.from({length:7},(_,i)=>addDays(start,i));
+ q('#wm-goal').hidden=week?!dates.some(sameDec):month!==present;
+ q('#wm-count').textContent=week?'읽은 날 '+dates.filter(dt=>sameDec(dt)&&read.has(dt.getDate())).length+'일':daily?'12월의 목표':'읽은 날 '+read.size+'일';
+ if(week){
+  const rows=q('#wm-rows');rows.replaceChildren();
+  for(const dt of dates){
+   const row=action(document.createElement('button'),()=>go(dt,'day'));
+   const label=document.createElement('span'),list=document.createElement('span');
+   label.textContent=(dt.getMonth()+1)+'.'+dt.getDate()+' '+dayNames[dt.getDay()];
+   list.textContent=written(dt).join(' · ');
+   if(dt.getTime()===t.getTime())row.setAttribute('aria-current','true');
+   if(sameDec(dt)&&read.has(dt.getDate()))row.classList.add('wm-read');
+   row.disabled=dt>today;row.append(label,list);rows.append(row);
+  }
+  q('#wm-plan').hidden=!(end>=today);return;
+ }
+ if(daily){
+  input.value=drafts.get(t.getTime())||'';
+  const lines=q('#wm-lines'),suggest=q('.wm-suggest'),list=written(t);
+  lines.replaceChildren();suggest.replaceChildren();
+  if(!list.length)lines.textContent='오늘, 뭐가 떠올라요?';
+  for(const w of list){
+   const b=action(document.createElement('button'),()=>toggle(w));
+   b.textContent=w;b.setAttribute('aria-label',w+' 빼기');lines.append(b);
+  }
+  for(const w of ['산책','점심','고요함','햇살','피곤함','휴식']){
+   const b=action(document.createElement('button'),()=>toggle(w));
+   const on=list.includes(w);b.textContent=(on?'✓ ':'')+w;b.setAttribute('aria-pressed',String(on));suggest.append(b);
+  }
+  q('#wm-act').hidden=!sameDec(t);
+  q('#wm-act span').textContent=read.has(day)?read.get(day):plan.value;
+  q('#wm-act button').textContent=read.has(day)?'✓ 했어요':'했어요';
+  q('#wm-act button').setAttribute('aria-pressed',String(read.has(day)));return;
+ }
+ const data={...entries()},offset=new Date(year(),num()-1,1).getDay(),grid=q('.wm-grid');
+ if(month===present)for(const d of read.keys())data[d]=written(new Date(2026,11,d));
+ const key=String(month);
+ if(grid.dataset.month!==key){
+  grid.dataset.month=key;grid.replaceChildren();
+  for(let i=0;i<Math.ceil((offset+days())/7)*7;i++){
+   const d=i-offset+1;
+   if(d<1||d>days()){grid.append(document.createElement('span'));continue}
+   const cell=action(document.createElement('button'),()=>{day=d;update()});
+   const a=document.createElement('span'),b=document.createElement('span');
+   a.className='wm-number';a.textContent=d;b.className='wm-rep';
+   if(month===present&&d===29)cell.setAttribute('aria-current','date');
+   cell.disabled=month===present&&d>29;
+   cell.dataset.d=d;cell.append(a,b);grid.append(cell);
+  }
+ }
+ for(const cell of grid.querySelectorAll('button')){
+  const d=Number(cell.dataset.d),hit=Boolean(match&&data[d]?.includes(match));
+  cell.children[1].textContent=data[d]?.[0]||'';
+  cell.classList.toggle('wm-written',Boolean(data[d]?.length));
+  cell.classList.toggle('wm-read',month===present&&read.has(d));
+  cell.classList.toggle('wm-hit',hit);cell.setAttribute('aria-pressed',String(d===day));
+  cell.setAttribute('aria-label',num()+'월 '+d+'일 '+(data[d]?.[0]||'')+(hit?', '+match+' 포함':'')+(month===present&&read.has(d)?', 독서 실천':''));
+ }
+ q('#wm-open').textContent=num()+'월 '+day+'일 '+dayNames[(offset+day-1)%7]+'요일　›';
+ const clear=q('#wm-clear');clear.hidden=!match;
+ clear.textContent='‘'+match+'’ 표시 해제 ×';
+ const words=q('.wm-words');words.replaceChildren();
+ if(!data[day]?.length)words.textContent='이날은 비워 두었어요.';
+ for(const w of data[day]||[]){
+  const btn=action(document.createElement('button'),()=>{match=match===w?'':w;update();const next=Array.from(words.children).find(el=>el.textContent===w);next?.focus({preventScroll:true})});
+  btn.textContent=w;btn.setAttribute('aria-pressed',String(match===w));words.append(btn);
+ }
+}
+function toggle(w){
+ const t=current(),page=diary[stamp(t)]??={},list=page[day]??[];
+ if(written(t).includes(w)){
+  if(sameDec(t)&&read.get(day)===w)read.delete(day);
+  page[day]=list.filter(x=>x!==w);
+ }else page[day]=[...list,w];
+ if(!page[day].length)delete page[day];
+ update();
+}
+for(const tab of tabs)action(tab,()=>go(current(),tab.dataset.mode));
+action(q('#wm-prev'),()=>move(-1));action(q('#wm-next'),()=>move(1));action(q('#wm-now'),()=>go(today,mode));
+action(q('#wm-open'),()=>go(current(),'day'));
+action(q('#wm-act button'),()=>{
+ if(read.has(day))read.delete(day);else read.set(day,['두 쪽 읽기','한 쪽 읽기','다섯 쪽 읽기'][plan.selectedIndex]);
+ update();
+});
+plan.onchange=update;
+input.oninput=()=>drafts.set(current().getTime(),input.value);
+input.onkeydown=e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()};
+q('form').onsubmit=e=>{
+ e.preventDefault();
+ const added=input.value.split(/[,，]/).map(w=>w.trim().normalize()).filter(w=>w&&!written(current()).includes(w));
+ drafts.delete(current().getTime());input.value='';
+ if(!added.length)return;
+ const page=diary[stamp(current())]??={};
+ page[day]=[...new Set([...(page[day]||[]),...added])];update();
+};
+action(q('#wm-clear'),()=>{match='';update()});
+function restore(state){
+ const s=state?.privateContent;
+ if(s&&Number.isInteger(s.month)&&s.month>=1900*12&&s.month<=present){
+  month=s.month;day=Number.isInteger(s.day)&&s.day>0&&s.day<=(month===present?29:days())?s.day:1;
+  mode=['month','week','day'].includes(s.mode)?s.mode:'month';
+  if([0,1,2].includes(s.plan))plan.selectedIndex=s.plan;
+  if(Array.isArray(s.read)){
+   read.clear();
+   for(const pair of s.read)if(Array.isArray(pair)&&Number.isInteger(pair[0])&&pair[0]>0&&pair[0]<=29&&['두 쪽 읽기','한 쪽 읽기','다섯 쪽 읽기'].includes(pair[1]))read.set(...pair);
+  }
+ }
+ render();
+}
+restore(window.openai?.widgetState);
+window.addEventListener('openai:set_globals',e=>{const s=e.detail?.globals?.widgetState;if(s)restore(s)});
+if(globalThis.Tweak){
+ const opts={size:14};
+ const tweak=new Tweak({container:q('.wm-paper'),onChange:()=>q('.wm-paper').style.setProperty('--wsize',opts.size+'px')});
+ tweak.addSlider(opts,'size',{label:'대표 단어 크기',min:12,max:17,step:1,unit:'px'});
+}
+})();
+</script>

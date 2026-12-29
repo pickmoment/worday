@@ -1,0 +1,195 @@
+.monthly-plans h2,
+.monthly-habits header {
+  padding-block: 4px 12px;
+  border-bottom: 1px solid var(--leaf);
+}
+
+.monthly-plans {
+  min-height: clamp(160px, 28svh, 260px);
+  background: repeating-linear-gradient(transparent 0 47px, var(--rule) 47px 48px) 0 50px / 100%
+    calc(100% - 50px) no-repeat;
+}
+
+.monthly-plans:has(.plan-line) {
+  background: none;
+}
+.monthly-habits {
+  margin: 12px 0;
+}
+.monthly-habits header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.monthly-habits header span,
+.habit-count {
+  color: var(--muted);
+  font: 15px var(--serif);
+  white-space: nowrap;
+}
+
+.plan-line,
+.plan-entry,
+.habit-line {
+  border-bottom: 1px solid var(--rule);
+}
+.plan-line .plan-entry {
+  border-bottom: none;
+}
+
+.plan-main,
+.plan-entry,
+.plan-tools {
+  display: flex;
+  align-items: center;
+  min-height: 47px;
+}
+
+.plan-main button,
+.plan-entry button,
+.plan-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: none;
+}
+
+.plan-entry :is(input, textarea),
+.plan-main .plan-text,
+.plan-main .habit-toggle {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: start;
+  padding-block: 5px;
+  color: var(--ink);
+  font: 400 24px/1.35 var(--pen);
+  white-space: pre-wrap;
+}
+
+.plan-main .plan-check,
+.plan-entry > span {
+  width: 44px;
+  flex: none;
+  text-align: center;
+  font:
+    400 23px/1 Georgia,
+    serif;
+  color: var(--leaf);
+}
+.plan-main .plan-text[data-status='done'],
+.plan-main .plan-text[data-status='cancelled'] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.plan-main .plan-text[data-status='migrated'] {
+  color: var(--muted);
+}
+.plan-main button:enabled:hover,
+.plan-tools button:hover,
+.plan-entry button:enabled:hover,
+.plan-date:hover {
+  color: var(--accent);
+}
+
+.plan-date {
+  position: relative;
+  height: 44px;
+  width: 44px;
+  font: 14px var(--serif);
+}
+.plan-date select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.plan-date:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.plan-tools {
+  flex-wrap: wrap;
+  justify-content: end;
+  column-gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.plan-tools button:last-child,
+.plan-warning {
+  color: var(--accent);
+}
+.plan-warning {
+  font-size: 13px;
+  padding-block: 5px;
+}
+.plan-entry :is(input, textarea) {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  padding-inline: 4px;
+  field-sizing: content;
+  resize: none;
+}
+.plan-entry :is(input, textarea)::placeholder {
+  font: 15px var(--serif);
+  color: var(--muted);
+}
+.plan-entry :is(input, textarea):focus-visible {
+  outline: none;
+}
+.plan-entry:focus-within {
+  box-shadow: 0 1px 0 var(--leaf);
+}
+.plan-entry button:disabled {
+  opacity: 0.5;
+}
+
+.habit-toggle > span {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-inline: 13px;
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--sage);
+  border-radius: 50%;
+}
+.habit-toggle[aria-pressed='true'] > span {
+  background: var(--sage);
+  color: var(--paper);
+}
+.habit-toggle:disabled > span {
+  opacity: 0.35;
+}
+.habit-count {
+  padding-inline: 6px;
+}
+.habit-marks {
+  display: flex;
+  gap: 2px;
+  margin: 0 9px 12px;
+}
+.habit-marks span {
+  flex: 1;
+  height: 9px;
+  background: var(--line);
+}
+.habit-marks span[data-checked='true'] {
+  background: var(--sage);
+}
+.habit-marks span[data-selected='true'] {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (max-width: 800px) {
+  .monthly-plans {
+    min-height: 144px;
+  }
+  .monthly-habits {
+    margin-top: 3px;
+  }
+}

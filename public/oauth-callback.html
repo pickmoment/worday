@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+    <title>Worday · Dropbox 연결</title>
+  </head>
+  <body>
+    <p>연결 창이 닫히지 않으면 Worday에서 다시 연결해 주세요.</p>
+    <script>
+      const params = new URLSearchParams(location.search)
+      history.replaceState(null, '', location.pathname)
+      if (window.opener) {
+        window.opener.postMessage({ code: params.get('code'), state: params.get('state') }, location.origin)
+      }
+    </script>
+  </body>
+</html>

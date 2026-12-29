@@ -1,0 +1,150 @@
+<div id="worday-preview" class="viz-dotted-background" lang="ko">
+  <section class="wd" aria-label="워데이 다이어리">
+    <header><strong>worday<span>.</span></strong><nav aria-label="일기 보기"><button data-view="today" aria-pressed="true">오늘</button><button data-view="book" aria-pressed="false">모아보기</button></nav></header>
+    <div class="today">
+      <article aria-label="오늘의 엽서">
+        <div class="postmark">
+          <svg viewBox="0 0 122 96" aria-hidden="true">
+            <g transform="translate(45 6) rotate(8 34 40)">
+              <path fill="var(--stamp)" stroke="var(--stamp)" stroke-width="5" stroke-dasharray="4 3" d="M1 1H69V81H1Z"/>
+              <path d="M6 6H64V76H6Z" fill="none" stroke="var(--berry)" opacity=".45"/>
+              <path d="M36 28Q28 22 34 14" fill="none" stroke="var(--leaf)" stroke-width="2"/>
+              <path d="M33 19Q48 6 56 17Q42 24 33 19M32 20Q22 10 14 18Q20 25 32 20" fill="var(--leaf)"/>
+              <path d="M35 25C7 18 4 61 34 60C66 61 63 18 35 25" fill="var(--berry)"/>
+              <path d="M19 38q1-5 6-7M20 42l0 1" stroke="var(--stamp)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M34 28l-3-1m3 1l4-1m-4 1l0 2" stroke="var(--leaf)" fill="none"/>
+              <text x="35" y="71" text-anchor="middle" font-family="Georgia,serif" font-size="8" letter-spacing="1.4" fill="var(--leaf)">POST</text>
+            </g>
+            <g fill="none" stroke="var(--ink)" stroke-width="1.1" opacity=".58" transform="rotate(-12 43 58)">
+              <circle cx="49" cy="57" r="21"/><circle cx="49" cy="57" r="17"/>
+              <path d="M0 47q7 -4 14 0t14 0M0 53q7 -4 14 0t14 0M0 59q7 -4 14 0t14 0M0 65q7 -4 14 0t14 0"/>
+              <path d="M36 51h26M36 63h26"/>
+              <text x="49" y="60" stroke="none" fill="var(--ink)" font-family="Georgia,serif" font-size="8" text-anchor="middle">12.29</text>
+            </g>
+          </svg>
+        </div>
+        <div class="year">DECEMBER　2026</div>
+        <h2>12월 29일 <small>화요일</small></h2>
+        <div class="lines" aria-live="polite"></div>
+        <div class="foot"><span>오늘의 엽서</span><span class="note" role="status"></span></div>
+      </article>
+      <div class="shelf"><b>오늘 떠오르는 말</b><button class="more">↻　다른 단어</button></div>
+      <div class="choices"></div>
+      <form><input aria-label="직접 적기" placeholder="직접 적기" maxlength="80" autocomplete="off"><button type="submit" aria-label="단어 추가">＋</button></form>
+    </div>
+    <div class="book" hidden><button class="back" hidden>←　모든 엽서</button><h2></h2><div class="pages"></div></div>
+  </section>
+</div>
+<style>
+#worday-preview{padding:18px 6px;display:flex;justify-content:center}
+#worday-preview .wd{--paper:light-dark(#fffcf3,#302f2b);--base:light-dark(#f4efe4,#222321);--ink:light-dark(#303c45,#f4ebd7);--sub:light-dark(#746958,#ccc0ac);--line:light-dark(#d6dfe0,#484e4f);--edge:light-dark(#ded5c4,#4a483f);--berry:light-dark(#de6327,#fa8844);--stamp:light-dark(#ffe1a7,#fbd599);--leaf:light-dark(#475f3c,#384d32);--wash:light-dark(#f9ddbd,#694631);--serif:"Noto Serif KR","Batang",serif;width:min(100%,404px);padding:12px clamp(14px,4vw,23px) 23px;background:var(--base);color:var(--ink);border:1px solid var(--edge);border-radius:24px;font:14px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em;box-shadow:0 6px 20px #30241712}
+#worday-preview .wd * ,#worday-preview .wd{box-sizing:border-box}
+#worday-preview [hidden]{display:none!important}
+#worday-preview button{background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;border:0;min-height:44px}
+#worday-preview header,#worday-preview .shelf,#worday-preview .foot,#worday-preview form{display:flex;align-items:center;justify-content:space-between}
+#worday-preview strong{font:bold italic 29px Georgia,serif;letter-spacing:-1.7px}
+#worday-preview strong span{color:var(--berry)}
+#worday-preview nav{display:flex;gap:12px;color:var(--sub);font-size:13px}
+#worday-preview nav button{min-width:44px}
+#worday-preview nav [aria-pressed=true]{color:var(--ink);font-weight:bold;text-decoration:underline;text-decoration-color:var(--berry);text-decoration-thickness:2px;text-underline-offset:7px}
+#worday-preview article,#worday-preview .slip{background:var(--paper);border:1px solid var(--edge);position:relative;margin-top:15px;border-radius:4px;box-shadow:0 3px 0 -1px var(--paper),0 4px 0 -1px var(--edge),0 8px 15px #2417030a;padding:24px 19px 14px}
+#worday-preview .year{letter-spacing:.14em;font:11px Georgia,serif;color:var(--sub)}
+#worday-preview h2{font:500 23px/1.5 var(--serif);margin:6px 0 0;letter-spacing:-.05em}
+#worday-preview small{font:13px var(--serif)}
+#worday-preview .postmark{position:absolute;right:8px;top:8px;width:min(36%,118px)}
+#worday-preview .postmark svg{display:block;width:100%}
+#worday-preview .lines{margin:29px 0 17px;min-height:96px;display:flex;flex-wrap:wrap;align-content:start;gap:0 14px;background:repeating-linear-gradient(transparent 0 47px,var(--line) 47px 48px);font:500 var(--size,21px)/48px var(--serif);overflow-wrap:anywhere}
+#worday-preview .lines button{max-width:100%;line-height:48px;overflow-wrap:anywhere}
+#worday-preview .lines button:hover{text-decoration:line-through;text-decoration-color:var(--berry)}
+#worday-preview .foot,#worday-preview .more,#worday-preview .back{color:var(--sub);font-size:12px}
+#worday-preview .shelf{margin:15px 0 3px}
+#worday-preview .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#worday-preview .choices button{background:var(--paper);border-radius:22px;border:1px solid var(--edge);font-size:14px}
+#worday-preview .choices button[aria-pressed=true]{background:var(--wash);border-color:var(--berry)}
+#worday-preview .choices button[aria-pressed=true]:before{content:'✓ ';font-size:12px}
+#worday-preview form{margin-top:14px;border-bottom:1px solid var(--sub)}
+#worday-preview input{background:none;color:var(--ink);border:none;flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 4px}
+#worday-preview input::placeholder{color:var(--sub);font-size:14px}
+#worday-preview form button{width:44px;font-size:20px}
+#worday-preview .book{min-height:430px;padding-top:12px}
+#worday-preview .book h2{overflow-wrap:anywhere}
+#worday-preview .slip{padding:15px 17px 6px}
+#worday-preview .slip time{display:block;color:var(--sub);font-size:12px}
+#worday-preview .slip button{font:18px var(--serif);margin-right:11px;min-width:44px;max-width:100%;overflow-wrap:anywhere}
+#worday-preview .slip button:hover,#worday-preview .slip .match{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--berry)}
+@media(max-width:370px){#worday-preview article{padding:22px 13px 12px}#worday-preview .choices button{font-size:13px}#worday-preview .choices{gap:5px}#worday-preview h2{font-size:20px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('worday-preview');
+const get=s=>root.querySelector(s);
+const groups=[['퇴근길','귤 두 알','시린 손','노을','후련함','멍함'],['산책','늦잠','찬 바람','붕어빵','설렘','피곤함'],['집 앞','버스','첫눈','따뜻한 물','고요함','그냥']];
+const past=[['12월 3일',['야근','대리님','귤 두 알']],['11월 16일',['엄마 집','귤 두 알','전기장판']]];
+const samples=groups.flat();
+let words=['퇴근길','귤 두 알'],view='today',group=0,filter='';
+const button=(label,act)=>{
+ const b=document.createElement('button');b.type='button';b.className='cursor-interaction';b.textContent=label;b.onclick=act;return b;
+};
+const change=()=>{
+ render();
+ const privateContent={words:words.filter(w=>samples.includes(w)),view,group,filter:samples.includes(filter)?filter:''};
+ window.openai?.setWidgetState?.({modelContent:null,privateContent})?.catch(()=>{});
+};
+const restore=state=>{
+ const s=state?.privateContent;
+ if(s&&Array.isArray(s.words)){
+ words=[...new Set(s.words.filter(w=>samples.includes(w)))];
+ group=[0,1,2].includes(s.group)?s.group:0;view=s.view==='book'?'book':'today';filter=samples.includes(s.filter)?s.filter:'';
+ }
+ render();
+};
+const toggle=w=>{words=words.includes(w)?words.filter(t=>t!==w):[...words,w];change()};
+function render(){
+ get('.today').hidden=view!=='today';get('.book').hidden=view!=='book';
+ root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ const lines=get('.lines');lines.replaceChildren();
+ if(!words.length)lines.textContent='오늘, 뭐가 떠올라요?';
+ for(const w of words){
+ const b=button(w,()=>toggle(w));b.setAttribute('aria-label',w+' 빼기');lines.append(b);
+ }
+ get('.note').textContent=words.length?'✓ 기록 미리보기':'';
+ const choices=get('.choices');
+ if(choices.dataset.group!==String(group)){
+ choices.dataset.group=String(group);choices.replaceChildren(...groups[group].map(w=>button(w,()=>toggle(w))));
+ }
+ for(const b of choices.children)b.setAttribute('aria-pressed',String(words.includes(b.textContent)));
+ if(view!=='book')return;
+ const last=filter.charCodeAt(filter.length-1);
+ const particle=last>=44032&&last<=55203?(last-44032)%28?'이':'가':'';
+ get('.back').hidden=!filter;get('.book h2').textContent=filter?'‘'+filter+'’'+particle+' 있던 날':'기억에 남은 날들';
+ const pages=get('.pages');pages.replaceChildren();
+ for(const [date,list] of [['12월 29일 · 오늘',words],...past]){
+ if(!list.length||(filter&&!list.includes(filter)))continue;
+ const page=document.createElement('div');page.className='slip';
+ const time=document.createElement('time');time.textContent=date;page.append(time);
+ for(const w of list){
+ const b=button(w,()=>{filter=filter===w?'':w;change()});if(filter===w)b.classList.add('match');page.append(b);
+ }
+ pages.append(page);
+ }
+}
+root.querySelectorAll('button').forEach(b=>b.classList.add('cursor-interaction'));
+root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;filter='';change()});
+get('.back').onclick=()=>{filter='';change()};
+get('.more').onclick=()=>{group=(group+1)%groups.length;change()};
+const field=get('input');
+field.onkeydown=e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()};
+get('form').onsubmit=e=>{
+ e.preventDefault();const added=field.value.split(/[,，]/).map(t=>t.trim().normalize()).filter(Boolean);
+ if(!added.length)return;
+ words=[...new Set([...words,...added])];field.value='';change();
+};
+restore(window.openai?.widgetState);
+window.addEventListener('openai:set_globals',e=>{const state=e.detail?.globals?.widgetState;if(state)restore(state)});
+if(globalThis.Tweak){
+ const style={size:21};
+ const tweak=new Tweak({container:get('article'),onChange:()=>get('.wd').style.setProperty('--size',style.size+'px')});
+ tweak.addSlider(style,'size',{label:'기록 글자 크기',min:17,max:26,step:1,unit:'px'});
+}
+})();
+</script>

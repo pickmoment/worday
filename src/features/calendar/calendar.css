@@ -1,0 +1,217 @@
+.calendar {
+  --rule: color-mix(in srgb, var(--line) 65%, #94afbf 35%);
+  --leaf: color-mix(in srgb, var(--sage) 70%, var(--ink));
+  --wash: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  --saturday: color-mix(in srgb, #6489a8 60%, var(--ink));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.calendar button {
+  min-height: 44px;
+  min-width: 44px;
+  color: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.calendar svg {
+  flex: none;
+}
+.calendar .cal-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.calendar .cal-leaf {
+  color: var(--leaf);
+}
+.calendar .cal-warm {
+  color: var(--accent);
+}
+.calendar .cal-link:hover {
+  color: var(--accent);
+}
+
+.cal-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 4px 0;
+  color: var(--leaf);
+}
+
+.calendar .cal-topic {
+  font: 400 26px var(--pen);
+  max-width: 100%;
+  text-align: left;
+}
+
+.cal-topic[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.cal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.calendar .right-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.calendar h2 {
+  font: 700 25px var(--serif);
+}
+.cal-week {
+  margin-top: 18px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.cal-plan {
+  background: color-mix(in srgb, var(--soft) 65%, transparent);
+  padding: 7px 15px 10px;
+  box-shadow: 0 1px 2px #49311724;
+}
+.cal-plan .cal-strip {
+  padding: 0;
+}
+.cal-plan .cal-link {
+  font-family: var(--serif);
+  font-size: 16px;
+}
+.calendar .right-page > .cal-link {
+  align-self: start;
+}
+@media (max-width: 800px) {
+  .calendar h2 {
+    font-size: 27px;
+  }
+  .cal-week {
+    margin-top: 8px;
+  }
+}
+
+.cal-list {
+  border-block-start: 1px solid var(--rule);
+}
+.calendar .cal-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: clamp(52px, 8vh, 88px);
+  padding: 10px 6px;
+  text-align: left;
+  font: 400 clamp(21px, 1.9vw, 26px)/1.25 var(--pen);
+}
+
+.cal-row + .cal-row {
+  border-top: 1px solid var(--rule);
+}
+.cal-row time {
+  color: var(--muted);
+  white-space: nowrap;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-row[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.cal-week {
+  padding-block: 10px;
+}
+.cal-week time {
+  display: grid;
+  grid-template-columns: 46px 18px;
+  align-items: center;
+  text-align: center;
+}
+
+.cal-week time b {
+  font:
+    18px/1.4 Georgia,
+    serif;
+}
+.cal-week .cal-row:first-child time {
+  color: var(--accent);
+}
+.cal-week .cal-row:last-child time {
+  color: var(--saturday);
+}
+.cal-week [aria-current='date'] time {
+  font-weight: bold;
+}
+.cal-week .cal-mark {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 4px;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  color: var(--leaf);
+  max-width: 18vw;
+}
+
+.cal-plan {
+  margin-top: 14px;
+}
+.cal-plan + .cal-plan {
+  border-top: 1px solid var(--line);
+}
+.cal-plan p {
+  margin: 4px 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cal-plan form {
+  display: flex;
+  align-items: center;
+}
+.cal-plan input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: none;
+  border-bottom: 1px solid var(--sage);
+  font: 500 17px/1.7 var(--serif);
+  background: var(--paper);
+  color: var(--ink);
+}
+.calendar .cal-change {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  gap: 16px;
+  color: var(--ink);
+  font: 500 17px/1.7 var(--serif);
+}
+
+@media (hover: hover) {
+  .cal-row:enabled:hover,
+  .cal-grid button:enabled:hover {
+    background-color: var(--wash);
+  }
+}
