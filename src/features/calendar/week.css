@@ -1,9 +1,6 @@
 .week-book .right-page::before {
   background: none;
 }
-.week-book .cal-row > span:first-of-type {
-  white-space: pre-wrap;
-}
 .week-tasks header,
 .week-reflection header,
 .week-task,

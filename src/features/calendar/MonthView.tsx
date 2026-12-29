@@ -5,6 +5,7 @@ import { displayWord } from '../../domain/bullets'
 import { findWordDates, getRepresentative } from '../../domain/diary'
 import type { ViewProps } from '../../domain/types'
 import { MonthlyPlans } from './MonthlyPlans'
+import { RecordLines } from './RecordLines'
 import type { ReactNode } from 'react'
 import './calendar.css'
 import './month.css'
@@ -121,7 +122,7 @@ function MonthPage(props: CalendarProps) {
                 </button>
               </div>
               {entry && (
-                <div className="cal-words">
+                <div className="cal-records cal-words">
                   {entry.words.map((word) => {
                     const active = search === word.text
                     return (
@@ -205,7 +206,7 @@ function MonthPage(props: CalendarProps) {
               {records.map((day) => (
                 <button key={day} className="cal-row" onClick={() => navigate(day, 'day')}>
                   <time dateTime={day}>{day.replaceAll('-', '.')}</time>
-                  <span>{data.entries[day].words.map(displayWord).join(' · ')}</span>
+                  <RecordLines lines={data.entries[day].words.map(displayWord)} />
                   <ChevronRight size={15} aria-hidden />
                 </button>
               ))}

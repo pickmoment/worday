@@ -99,28 +99,18 @@
   font: 700 18px var(--serif);
 }
 .cal-words {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding-block: 6px;
+  border-top: 1px solid var(--leaf);
+  border-bottom: 1px solid var(--rule);
 }
 .cal-words button {
-  display: inline-flex;
-  gap: 5px;
+  display: flex;
+  gap: 8px;
   align-items: center;
-  max-width: 100%;
-  text-align: left;
-  font: 400 23px var(--pen);
-  border-radius: 3px;
-  background: var(--soft);
-  padding: 4px 12px;
-  white-space: pre-wrap;
 }
 
 .cal-words button:hover,
 .cal-words [aria-pressed='true'] {
   background: var(--wash);
-  border-color: var(--accent);
 }
 
 .cal-history h3 {

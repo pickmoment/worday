@@ -109,6 +109,21 @@
 .cal-list {
   border-block-start: 1px solid var(--rule);
 }
+.cal-records {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  font: 400 clamp(21px, 1.9vw, 24px)/1.35 var(--pen);
+}
+.calendar .cal-records > * {
+  text-align: left;
+  white-space: pre-wrap;
+  padding: 6px;
+}
+.calendar .cal-records > * + * {
+  border-top: 1px solid var(--rule);
+}
 .calendar .cal-row {
   display: grid;
   width: 100%;
@@ -116,9 +131,8 @@
   align-items: center;
   gap: 10px;
   min-height: clamp(52px, 8vh, 88px);
-  padding: 10px 6px;
+  padding: 5px 6px;
   text-align: left;
-  font: 400 clamp(21px, 1.9vw, 26px)/1.25 var(--pen);
 }
 
 .cal-row + .cal-row {

@@ -7,6 +7,7 @@ import { setReflection } from '../../domain/planner'
 import { normalizeWord, setWeeklyPlan } from '../../domain/diary'
 import { TEXT_LIMIT } from '../../domain/limits'
 import type { Goal, ViewProps, Word } from '../../domain/types'
+import { RecordLines } from './RecordLines'
 import './calendar.css'
 import './week.css'
 
@@ -272,7 +273,7 @@ export default function WeekView({
                   </b>
                   {'일월화수목금토'[index]}
                 </time>
-                <span>{entry?.words.map(displayWord).join(' · ')}</span>
+                <RecordLines lines={entry?.words.map(displayWord) ?? []} />
                 {practiced ? (
                   <span className="cal-mark" aria-label={goal.value + ' 실천'}>
                     <Bookmark size={16} fill="currentColor" aria-hidden />

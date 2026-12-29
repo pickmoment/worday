@@ -20,11 +20,15 @@ test('다이어리에서 날짜를 넘기고 각 보기에서 같은 날의 기�
   await saved(page)
   await writeLine(page, '음악')
   await writeLine(page, '산책')
+  const note = '저녁에는 오랜만에 동네 도서관에 들러 읽고 싶었던 책을 빌렸다'
+  await writeLine(page, note)
   await saved(page)
-  for (const view of ['일간', '주간', '월간']) {
+  for (const view of ['일간', '주간', '월간', '5년 일기']) {
     await button(page, view).click()
     await expect(page.locator('.left-page')).toBeVisible()
     await expect(page.getByRole('main')).toContainText('음악')
+    const records = page.locator('.cal-records').filter({ hasText: '햇살' }).locator('> *')
+    if (view !== '일간') await expect(records).toHaveText(['햇살', '음악', '산책', note])
     if (view === '월간') {
       await page.locator('.cal-words').getByText('산책').click()
       await expect(page.locator('.cal-hit')).toHaveCount(2)
@@ -41,6 +45,18 @@ test('다이어리에서 날짜를 넘기고 각 보기에서 같은 날의 기�
       await page.evaluate(async () => {
         await document.fonts.ready
       })
+      if (view !== '일간') {
+        const separated = await records.evaluateAll((items) =>
+          items.slice(1).every((item, i) => {
+            const previous = items[i].getBoundingClientRect()
+            return (
+              item.getBoundingClientRect().top >= previous.bottom &&
+              getComputedStyle(item).borderTopWidth !== '0px'
+            )
+          }),
+        )
+        expect(separated).toBe(true)
+      }
       await page.screenshot({ path: info.outputPath(view + '-' + width + '.png'), fullPage: true })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       expect(
@@ -162,7 +178,7 @@ test('오프라인에서 앱을 다시 열고 처음 방문한 주간과 설정�
   await writeLine(page, '커피')
   await saved(page)
   await button(page, '주간').click()
-  await expect(page.locator('.cal-week')).toContainText('산책 · 커피')
+  await expect(page.locator('.cal-week .cal-records > span')).toHaveText(['산책', '커피'])
   await button(page, '설정').click()
   await expect(button(page, '파일로 저장')).toBeVisible()
   await page.reload()

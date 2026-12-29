@@ -5,6 +5,7 @@ import { fiveYears, isDateKey, monthKey, parseDateKey } from '../../domain/dates
 import { normalizeWord } from '../../domain/diary'
 import type { DiaryData, ViewProps } from '../../domain/types'
 import { extractTags } from '../index/collections'
+import { RecordLines } from './RecordLines'
 import './calendar.css'
 import './years.css'
 
@@ -70,8 +71,7 @@ function summariesFor(data: DiaryData, dates: string[], today: string, filter: F
             return keys(line.text).some((key) => (counts.get(key) ?? 0) > 1)
         }
       })
-      .map((line) => line.label)
-      .join(' · '),
+      .map((line) => line.label),
   )
 }
 
@@ -96,7 +96,7 @@ export default function YearsView({
       <button
         className="year-entry"
         key={day}
-        aria-label={valid && !summary ? day + ' 일기' : undefined}
+        aria-label={valid && !summary.length ? day + ' 일기' : undefined}
         aria-current={day === today ? 'date' : undefined}
         disabled={!valid || day > today}
         onClick={() => navigate(day, 'day')}
@@ -107,7 +107,7 @@ export default function YearsView({
           {day === today && <span>오늘</span>}
           {valid && <ChevronRight size={16} aria-hidden />}
         </span>
-        <span className="year-lines">{summary && <span className="year-writing">{summary}</span>}</span>
+        <RecordLines lines={summary} />
       </button>
     )
   }
@@ -148,7 +148,7 @@ export default function YearsView({
               </button>
             ))}
           </div>
-          {filter !== '전체' && !summaries.some(Boolean) && (
+          {filter !== '전체' && !summaries.some((lines) => lines.length) && (
             <p className="years-no-match" role="status">
               이 날짜에 해당하는 기록이 없어요.
             </p>
