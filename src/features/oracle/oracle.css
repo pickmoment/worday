@@ -1,0 +1,217 @@
+.oracle-save {
+  position: sticky;
+  bottom: 0;
+  padding: 0 0 12px;
+  margin-bottom: -12px;
+  background: linear-gradient(transparent, var(--paper) 20px);
+}
+.oracle-sheet :is(textarea, summary) {
+  scroll-margin-bottom: 90px;
+}
+.oracle-sheet {
+  font: 16px/1.75 var(--serif);
+}
+.oracle-sheet h3 {
+  color: var(--sage);
+  font-size: 17px;
+  margin: 18px 0 6px;
+}
+.oracle-sheet h3:first-child {
+  margin-top: 0;
+}
+.oracle-sheet textarea,
+.oracle-sheet select {
+  display: block;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 4px;
+  resize: vertical;
+  width: 100%;
+}
+.oracle-sheet select {
+  font-size: 14px;
+}
+.oracle-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  font-size: clamp(13px, 3.7vw, 15px);
+}
+.oracle-options.mode {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+}
+.oracle-options button {
+  min-height: 42px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.oracle-options button[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.oracle-sheet .primary {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 48px;
+}
+.day .oracle-sheet .primary:enabled:hover {
+  color: var(--paper);
+  filter: brightness(1.12);
+}
+.oracle-sheet button:disabled {
+  opacity: 0.45;
+}
+.oracle-meta,
+.oracle-sheet .oracle-question {
+  text-align: center;
+  color: var(--ink);
+  margin: 6px 0;
+  outline: none;
+}
+.oracle-sheet .oracle-question {
+  font-size: 20px;
+  white-space: pre-wrap;
+}
+.oracle-meta,
+.oracle-sheet summary,
+.oracle-sheet b,
+.oracle-sheet [role='alert'] {
+  color: var(--accent);
+  font-size: 14px;
+}
+.oracle-pair,
+.oracle-coins {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  justify-content: space-evenly;
+  gap: 6px;
+}
+.oracle-pair {
+  margin: 20px 0;
+  border-block: 1px solid var(--rule);
+  padding: 18px 0;
+  font-size: 14px;
+  color: var(--muted);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--paper) 94%, transparent),
+      color-mix(in srgb, var(--soft) 94%, transparent)
+    ),
+    url('../../assets/fibres.webp') center/cover;
+}
+.oracle-pair > div:not(.gua) {
+  flex: 1;
+}
+.oracle-pair strong {
+  display: block;
+  color: var(--ink);
+  font-size: 18px;
+}
+.gua {
+  width: 68px;
+  display: flex;
+  margin: 12px auto;
+  flex-direction: column-reverse;
+  gap: 6px;
+  color: var(--ink);
+}
+.gua span {
+  height: 7px;
+  position: relative;
+}
+.gua .blank {
+  border-bottom: 1px dashed var(--rule);
+}
+.gua .moving {
+  color: var(--accent);
+}
+.gua .moving:after {
+  content: '';
+  position: absolute;
+  right: -11px;
+  top: 1px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.gua span:not(.blank) {
+  background: currentColor;
+  animation: ink-line 0.28s ease-out backwards;
+}
+.gua span.yin {
+  background: linear-gradient(to right, currentColor 43%, transparent 43% 57%, currentColor 57%);
+}
+@keyframes ink-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.oracle-coins {
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+.oracle-coins span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(#fff2bf, #ca954d);
+  border: 4px double #81551c;
+  border-radius: 50%;
+  color: #543616;
+  font-size: 21px;
+  box-shadow: 0 3px 0 #634826;
+  animation: coin-drop 0.35s ease-out backwards;
+}
+.oracle-coins span:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.oracle-coins span:last-child {
+  animation-delay: 0.16s;
+}
+@keyframes coin-drop {
+  from {
+    transform: translateY(-15px) rotateX(270deg);
+  }
+}
+.oracle-guidance p + p,
+.oracle-passage p + p {
+  margin-top: 5px;
+}
+.oracle-rule,
+.oracle-sheet small,
+.oracle-next {
+  display: block;
+  font: 14px/1.65 system-ui;
+  color: var(--muted);
+}
+.oracle-passage {
+  margin: 12px 0;
+  border-left: 2px solid var(--line);
+  padding-left: 12px;
+}
+.oracle-passage [lang] {
+  color: var(--sage);
+  letter-spacing: 0.07em;
+}
+.oracle-sheet details {
+  border-block: 1px solid var(--rule);
+  margin: 18px 0;
+  padding: 10px 0;
+}
+.oracle-sheet summary {
+  cursor: pointer;
+}
+.oracle-sheet details[open] summary {
+  margin-bottom: 14px;
+}

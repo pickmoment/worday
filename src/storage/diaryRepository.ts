@@ -4,13 +4,15 @@ import { emptyDiary } from '../domain/diary'
 import {
   advance,
   emptyHistory,
-  recordEdit,
+  changedRows,
+  recordRows,
+  type RowChange,
   type Edit,
   type EditHistory,
   type HistoryAction,
 } from '../domain/editHistory'
 import type { DiaryData, Entry, Goal, MonthBook } from '../domain/types'
-import { validateDiary } from '../domain/validation'
+import { validateDiary, validateUpdate } from '../domain/validation'
 
 interface DraftRow {
   date: string
@@ -89,42 +91,47 @@ function mergeValue<T>(before: T, after: T, current: T, overwrite: boolean): T {
   return after
 }
 
+interface MergedRows<T> {
+  values: Record<string, T>
+  changes: RowChange<T>[]
+}
+
 function mergeRows<T>(
   before: Record<string, T>,
   after: Record<string, T>,
   current: Record<string, T>,
   overwrite: boolean,
-): Record<string, T> {
-  if (before === after) return current
-  let merged = current
-  const keys = new Set([...Object.keys(before), ...Object.keys(after)])
-  for (const key of keys) {
-    const baseValue = Object.hasOwn(before, key) ? before[key] : undefined
-    const nextValue = Object.hasOwn(after, key) ? after[key] : undefined
-    const currentValue = Object.hasOwn(current, key) ? current[key] : undefined
-    const value = mergeValue(baseValue, nextValue, currentValue, overwrite)
-    if (value === currentValue) continue
-    if (merged === current) merged = { ...current }
-    if (value === undefined) {
-      delete merged[key]
-    } else {
-      Object.defineProperty(merged, key, { configurable: true, enumerable: true, writable: true, value })
-    }
+): MergedRows<T> {
+  const pending = changedRows(before, after)
+  const changes: RowChange<T>[] = []
+  for (const row of pending) {
+    const { key } = row
+    const stored = Object.hasOwn(current, key) ? current[key] : undefined
+    const value = mergeValue(row.before, row.after, stored, overwrite)
+    if (value !== stored) changes.push({ key, before: stored, after: value })
   }
-  return merged
+  if (!changes.length) return { values: current, changes }
+  if (before === current && changes.length === pending.length) return { values: after, changes }
+  const values = { ...current }
+  for (const { key, after: value } of changes) {
+    if (value === undefined) delete values[key]
+    else Object.defineProperty(values, key, { value, writable: true, configurable: true, enumerable: true })
+  }
+  return { values, changes }
 }
 
 async function writeRows<T, Row>(
   table: Table<Row, string>,
-  current: Record<string, T>,
-  next: Record<string, T>,
+  rows: RowChange<T>[],
   toRow: (key: string, value: T) => Row,
 ): Promise<void> {
-  if (current === next) return
-  const removed = Object.keys(current).filter((key) => !Object.hasOwn(next, key))
-  const written = Object.entries(next)
-    .filter(([key, value]) => current[key] !== value)
-    .map(([key, value]) => toRow(key, value))
+  if (!rows.length) return
+  const removed: string[] = []
+  const written: Row[] = []
+  for (const { key, after } of rows) {
+    if (after === undefined) removed.push(key)
+    else written.push(toRow(key, after))
+  }
   if (removed.length > 0) await table.bulkDelete(removed)
   if (written.length > 0) await table.bulkPut(written)
 }
@@ -207,7 +214,10 @@ export class DiaryRepository {
     after: DiaryContents,
     { overwrite = false, requireCurrent = false, action, resetHistory = false }: CommitOptions = {},
   ): Promise<DiarySnapshot> {
-    if (before.data !== after.data) validateDiary(after.data)
+    if (before.data !== after.data) {
+      if (resetHistory || before.data !== baseline.data) validateDiary(after.data)
+      else validateUpdate(baseline.data, after.data)
+    }
     return this.database.transaction('rw', this.database.tables, async () => {
       const metadata = await this.readMetadata()
       const revision = metadata?.revision ?? 0
@@ -218,11 +228,17 @@ export class DiaryRepository {
       const books = mergeRows(before.data.books, after.data.books, current.data.books, overwrite)
       const drafts = mergeRows(before.drafts, after.drafts, current.drafts, overwrite)
       const settings = mergeValue(before.data.settings, after.data.settings, current.data.settings, overwrite)
-      const rowsChanged =
-        entries !== current.data.entries || goals !== current.data.goals || books !== current.data.books
+      const rowsChanged = entries.changes.length + goals.changes.length + books.changes.length > 0
       const dataChanged = rowsChanged || settings !== current.data.settings
-      if (!dataChanged && drafts === current.drafts && !resetHistory && !action) return current
-      const data: DiaryData = dataChanged ? { version: 1, entries, goals, books, settings } : current.data
+      if (!dataChanged && !drafts.changes.length && !resetHistory && !action) return current
+      const data: DiaryData = !dataChanged
+        ? current.data
+        : entries.values === after.data.entries &&
+            goals.values === after.data.goals &&
+            books.values === after.data.books &&
+            settings === after.data.settings
+          ? after.data
+          : { version: 1, entries: entries.values, goals: goals.values, books: books.values, settings }
       if (before.data !== current.data && rowsChanged) {
         try {
           validateDiary(data)
@@ -235,7 +251,10 @@ export class DiaryRepository {
       const step = action && action.type !== 'record' && !overwrite
       const operation = step
         ? action
-        : recordEdit(current.data, data, action?.type === 'record' ? action.edit.id : undefined)
+        : recordRows(
+            { entries: entries.changes, goals: goals.changes, books: books.changes },
+            action?.type === 'record' ? action.edit.id : undefined,
+          )
       const history = resetHistory ? emptyHistory() : advance(current.history, operation)
       if (step && history === current.history) throw new DiaryConflictError()
       const editIds = history.edits.map((edit) => edit.id)
@@ -249,10 +268,10 @@ export class DiaryRepository {
         await this.database.edits.put(operation.edit)
       }
       await Promise.all([
-        writeRows(this.database.entries, current.data.entries, entries, (_, entry) => entry),
-        writeRows(this.database.goals, current.data.goals, goals, (_, goal) => goal),
-        writeRows(this.database.books, current.data.books, books, (_, book) => book),
-        writeRows(this.database.drafts, current.drafts, drafts, (date, text) => ({ date, text })),
+        writeRows(this.database.entries, entries.changes, (_, entry) => entry),
+        writeRows(this.database.goals, goals.changes, (_, goal) => goal),
+        writeRows(this.database.books, books.changes, (_, book) => book),
+        writeRows(this.database.drafts, drafts.changes, (date, text) => ({ date, text })),
         this.database.metadata.put({
           key: 'diary',
           version: 1,
@@ -262,7 +281,7 @@ export class DiaryRepository {
           position: history.position,
         }),
       ])
-      return { data, drafts, revision: revision + 1, history }
+      return { data, drafts: drafts.values, revision: revision + 1, history }
     })
   }
 

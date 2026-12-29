@@ -12,8 +12,10 @@ const options = [
 export function DraftBullet({
   value,
   choose,
+  ask,
 }: {
   value: Word['bullet']
+  ask: () => void
   choose: (value: Word['bullet']) => void
 }) {
   const [show, open] = useState(false)
@@ -53,7 +55,7 @@ export function DraftBullet({
         title={label}
         aria-expanded={show}
         onClick={(e) => {
-          flip(e.currentTarget.getBoundingClientRect().bottom > window.innerHeight - 72)
+          flip(e.currentTarget.getBoundingClientRect().bottom > window.innerHeight - 110)
           open(!show)
         }}
       >
@@ -79,6 +81,15 @@ export function DraftBullet({
               {name}
             </button>
           ))}
+          <button
+            className="line-oracle"
+            onClick={() => {
+              open(false)
+              ask()
+            }}
+          >
+            <b aria-hidden>☯</b>주역에 묻기
+          </button>
         </div>
       )}
     </div>

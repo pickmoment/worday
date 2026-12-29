@@ -1,7 +1,7 @@
 import type { DiaryData, Entry, Goal, MonthBook } from './types'
 
 const limit = 100
-type RowChange<T> = { key: string; before?: T; after?: T }
+export type RowChange<T> = { key: string; before?: T; after?: T }
 export type Edit = {
   id: string
   entries: RowChange<Entry>[]
@@ -17,20 +17,35 @@ export function emptyHistory(): EditHistory {
 }
 
 // Rows are immutable. Keep only changed dates and months, including both sides of a migration.
-function changes<T>(before: Record<string, T>, after: Record<string, T>) {
+export function changedRows<T>(before: Record<string, T>, after: Record<string, T>) {
   const rows: RowChange<T>[] = []
   if (before === after) return rows
-  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (before[key] !== after[key]) rows.push({ key, before: before[key], after: after[key] })
+  for (const key of Object.keys(before)) {
+    const value = Object.hasOwn(after, key) ? after[key] : undefined
+    if (before[key] !== value) rows.push({ key, before: before[key], after: value })
+  }
+  for (const key of Object.keys(after)) {
+    if (!Object.hasOwn(before, key)) rows.push({ key, before: undefined, after: after[key] })
   }
   return rows
 }
 
 export function recordEdit(before: DiaryData, after: DiaryData, id?: string): HistoryAction | undefined {
   if (before === after) return
-  const entries = changes(before.entries, after.entries)
-  const goals = changes(before.goals, after.goals)
-  const books = changes(before.books, after.books)
+  return recordRows(
+    {
+      entries: changedRows(before.entries, after.entries),
+      goals: changedRows(before.goals, after.goals),
+      books: changedRows(before.books, after.books),
+    },
+    id,
+  )
+}
+
+export function recordRows(
+  { entries, goals, books }: Omit<Edit, 'id'>,
+  id?: string,
+): HistoryAction | undefined {
   if (!entries.length && !goals.length && !books.length) return
   return { type: 'record', edit: { id: id ?? crypto.randomUUID(), entries, goals, books } }
 }

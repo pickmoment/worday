@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { DeferredDetails } from '../../ui/DeferredDetails'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, Pencil, Plus, X } from 'lucide-react'
 import { addDays, monthKey, weekDates } from '../../domain/dates'
 import { displayWord, migrateTask, setBullet, toggleTask } from '../../domain/bullets'
@@ -23,9 +24,17 @@ function WeekTasks({
   update,
 }: WeekProps & Pick<ViewProps, 'date' | 'navigate'> & { dates: string[] }) {
   const [message, setMessage] = useState('')
-  const tasks = dates.flatMap((day) => data.entries[day]?.words.map((word) => ({ day, word })) ?? [])
-  const pending = tasks.filter((item) => item.word.bullet === 'task')
-  const done = tasks.filter((item) => item.word.bullet === 'done')
+  const { pending, done } = useMemo(() => {
+    const pending: { day: string; word: Word }[] = []
+    const done: typeof pending = []
+    for (const day of dates) {
+      for (const word of data.entries[day]?.words ?? []) {
+        if (word.bullet === 'task') pending.push({ day, word })
+        else if (word.bullet === 'done') done.push({ day, word })
+      }
+    }
+    return { pending, done }
+  }, [dates, data.entries])
 
   function migrate(day: string, word: Word) {
     const target = addDays(day, 7)
@@ -96,12 +105,15 @@ function WeekTasks({
       {!pending.length && <div className="week-empty" aria-hidden />}
       {message && <p role="status">{message}</p>}
       {done.length > 0 && (
-        <details>
-          <summary>
-            완료한 일 {done.length}개 <ChevronDown size={16} aria-hidden />
-          </summary>
-          {done.map(taskRow)}
-        </details>
+        <DeferredDetails
+          summary={
+            <>
+              완료한 일 {done.length}개 <ChevronDown size={16} aria-hidden />
+            </>
+          }
+        >
+          {() => done.map(taskRow)}
+        </DeferredDetails>
       )}
     </section>
   )
@@ -226,7 +238,7 @@ export default function WeekView({
   update,
   heading,
 }: ViewProps & { heading: ReactNode }) {
-  const dates = weekDates(date)
+  const dates = useMemo(() => weekDates(date), [date])
   const months = [...new Set(dates.map(monthKey))]
   const plans = months.flatMap((month) => {
     const goal = data.goals[month]

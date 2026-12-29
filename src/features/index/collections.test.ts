@@ -35,3 +35,23 @@ test('collections count each dated or undated row once, including future assignm
     ['day', '2026-12-28', '기록 #독서 #독서'],
   ])
 })
+
+test('주역의 제목과 질문에서 태그를 한 번만 세고 분야와 생각도 검색한다', () => {
+  const date = '2026-12-29'
+  const word = {
+    id: '1',
+    text: '오늘 #운동',
+    bullet: 'oracle' as const,
+    reading: {
+      question: '오늘 #운동',
+      topic: '건강' as const,
+      lines: [7, 8, 7, 8, 7, 8],
+      note: '20 MIN #기록',
+    },
+  }
+  const { rows, collections } = buildIndex({ [date]: { date, words: [word], updatedAt: 0 } }, {})
+  expect(collections).toContainEqual({ tag: '#운동', count: 1 })
+  expect(rows[0].tags).toContain('#기록')
+  expect(rows[0].searchText).toContain('건강')
+  expect(rows[0].searchText).toContain('20 min')
+})

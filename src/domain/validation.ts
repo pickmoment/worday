@@ -3,6 +3,7 @@ import { normalizeWord } from './diary'
 import { ENTRY_LIMIT, ID_LIMIT, TEXT_LIMIT, WORD_LIMIT } from './limits'
 import {
   bulletKinds,
+  topics,
   type DiaryData,
   type Entry,
   type Goal,
@@ -58,7 +59,7 @@ function validateGoal(raw: unknown, month: string): Goal {
   }
 }
 
-function readWords(raw: unknown): Word[] {
+function readWords(raw: unknown, daily = false): Word[] {
   if (!Array.isArray(raw) || raw.length > WORD_LIMIT) return invalid('단어 목록')
   const ids = new Set<string>()
   const texts = new Set<string>()
@@ -75,6 +76,18 @@ function readWords(raw: unknown): Word[] {
     if (word.inspired !== undefined && typeof word.inspired !== 'boolean') return invalid('영감 표시')
     const result: Word = { id: wordId, text }
     if (bullet) result.bullet = bullet
+    if (bullet === 'oracle' || word.reading !== undefined) {
+      if (!daily || bullet !== 'oracle' || word.planMonth !== undefined) return invalid('주역 기록')
+      const reading = object(word.reading, '주역')
+      const topic = topics.find((t) => t === reading.topic)
+      if (!topic || !Array.isArray(reading.lines) || reading.lines.length !== 6) return invalid('점괘')
+      const lines = Array.from(reading.lines, (n) => {
+        if (typeof n !== 'number' || ![6, 7, 8, 9].includes(n)) return invalid('효')
+        return n
+      })
+      result.reading = { question: label(reading.question, '질문'), topic, lines }
+      if (reading.note !== undefined) result.reading.note = label(reading.note, '나의 생각')
+    }
     if (word.important) result.important = true
     if (word.inspired !== undefined) result.inspired = word.inspired
     if (word.moves !== undefined) {
@@ -134,7 +147,7 @@ function readBook(raw: unknown, month: string): MonthBook {
 function validateEntry(raw: unknown, date: string, goal: Goal | undefined): Entry {
   const incoming = object(raw, '일기')
   if (!isDateKey(date) || incoming.date !== date) return invalid('일기 날짜')
-  const words = readWords(incoming.words)
+  const words = readWords(incoming.words, true)
   const entry: Entry = { date, words, updatedAt: time(incoming.updatedAt, '일기 수정 시각') }
   if (incoming.pinnedId !== undefined) {
     const pinnedId = id(incoming.pinnedId, '대표 단어 ID')
@@ -151,10 +164,8 @@ function validateEntry(raw: unknown, date: string, goal: Goal | undefined): Entr
   return entry
 }
 
-export function validateDiary(raw: unknown): DiaryData {
-  const diary = object(raw, '파일')
-  if (diary.version !== 1) return invalid('데이터 버전')
-  const settings = object(diary.settings, '설정')
+function readSettings(raw: unknown): DiaryData['settings'] {
+  const settings = object(raw, '설정')
   const { theme, writingSound } = settings
   if (
     (writingSound !== undefined &&
@@ -166,6 +177,13 @@ export function validateDiary(raw: unknown): DiaryData {
     return invalid('설정 값')
   }
 
+  return { theme, ...(writingSound === undefined ? {} : { writingSound }) }
+}
+
+export function validateDiary(raw: unknown): DiaryData {
+  const diary = object(raw, '파일')
+  if (diary.version !== 1) return invalid('데이터 버전')
+  const settings = readSettings(diary.settings)
   const goals: DiaryData['goals'] = {}
   const goalIds = new Set<string>()
   const goalRows = Object.entries(object(diary.goals, '목표 목록'))
@@ -207,6 +225,48 @@ export function validateDiary(raw: unknown): DiaryData {
     entries,
     books,
     goals,
-    settings: { theme, ...(writingSound === undefined ? {} : { writingSound }) },
+    settings,
+  }
+}
+
+// Local edits share immutable rows with a verified snapshot. New plan IDs can
+// collide across dates, and a goal change can invalidate links on other days.
+// Recheck the entire diary for those cases, imports and concurrent merges.
+export function validateUpdate(previous: DiaryData, next: DiaryData) {
+  if (next.version !== 1 || next.goals !== previous.goals) {
+    validateDiary(next)
+    return
+  }
+  if (next.settings !== previous.settings) readSettings(next.settings)
+  if (next.entries !== previous.entries) {
+    const days = Object.keys(object(next.entries, '일기 목록'))
+    if (days.length > ENTRY_LIMIT) invalid('일기 수')
+    for (const day of days) {
+      const before = previous.entries[day]
+      if (before === next.entries[day] && before) continue
+      const entry = validateEntry(next.entries[day], day, next.goals[monthKey(day)])
+      if (
+        entry.words.some(
+          (w) =>
+            w.planMonth && !before?.words.some((old) => old.id === w.id && old.planMonth === w.planMonth),
+        )
+      ) {
+        validateDiary(next)
+        return
+      }
+    }
+  }
+  if (next.books !== previous.books) {
+    const months = Object.keys(object(next.books, '계획 노트 목록'))
+    if (months.length > ENTRY_LIMIT) invalid('계획 노트 수')
+    for (const month of months) {
+      const before = previous.books[month]
+      if (before === next.books[month] && before) continue
+      const book = readBook(next.books[month], month)
+      if (book.plans.some((w) => !before?.plans.some((old) => old.id === w.id))) {
+        validateDiary(next)
+        return
+      }
+    }
   }
 }

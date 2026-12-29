@@ -1,4 +1,22 @@
-export const bulletKinds = ['task', 'event', 'done', 'migrated', 'idea', 'cancelled', 'scheduled'] as const
+export const bulletKinds = [
+  'task',
+  'event',
+  'done',
+  'migrated',
+  'idea',
+  'cancelled',
+  'scheduled',
+  'oracle',
+] as const
+
+export const topics = ['종합', '직장', '사업', '재물', '연애', '인간관계', '학업', '건강'] as const
+export interface Reading {
+  question: string
+  topic: (typeof topics)[number]
+  // Three-coin sums, bottom line first.
+  lines: number[]
+  note?: string
+}
 
 export interface Word {
   id: string
@@ -9,6 +27,7 @@ export interface Word {
   moves?: number
   planMonth?: string
   scheduledFor?: string
+  reading?: Reading
 }
 
 export interface Habit {

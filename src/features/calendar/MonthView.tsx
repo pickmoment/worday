@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark, Check, ChevronRight, Pencil, Plus, X } from 'lucide-react'
 import { monthDates, monthKey, parseDateKey } from '../../domain/dates'
 import { displayWord } from '../../domain/bullets'
-import { findWordDates, getRepresentative, normalizeWord } from '../../domain/diary'
+import { findWordDates, getRepresentative } from '../../domain/diary'
 import type { ViewProps } from '../../domain/types'
 import { MonthlyPlans } from './MonthlyPlans'
 import type { ReactNode } from 'react'
@@ -25,12 +25,21 @@ function MonthPage(props: CalendarProps) {
   const month = monthKey(date)
   const goal = data.goals[month]
   const entry = data.entries[date]
-  const dates = monthDates(month)
+  const dates = useMemo(() => monthDates(month), [month])
   const practice = dates
     .filter((day) => monthKey(day) === month && goal && data.entries[day]?.goalLink?.goalId === goal.id)
     .reverse()
-  const matches = useMemo(() => (search ? findWordDates(data, search) : []), [data, search])
-  const monthHits = new Set(matches.filter((day) => monthKey(day) === month))
+  const matches = useMemo(
+    () => (history === 'word' && search ? findWordDates(data, search) : []),
+    [data, search, history],
+  )
+  const monthHits = new Set(
+    search
+      ? dates.filter(
+          (day) => monthKey(day) === month && data.entries[day]?.words.some((word) => word.text === search),
+        )
+      : [],
+  )
   const records = history === 'word' ? matches : practice
   const label =
     Number(month.slice(5)) +
@@ -45,7 +54,7 @@ function MonthPage(props: CalendarProps) {
   }, [history])
 
   function selectWord(text: string) {
-    setSearch(normalizeWord(search) === normalizeWord(text) ? '' : text)
+    setSearch(search === text ? '' : text)
     setHistory(null)
   }
 
@@ -114,7 +123,7 @@ function MonthPage(props: CalendarProps) {
               {entry && (
                 <div className="cal-words">
                   {entry.words.map((word) => {
-                    const active = normalizeWord(search) === normalizeWord(word.text)
+                    const active = search === word.text
                     return (
                       <button key={word.id} aria-pressed={active} onClick={() => selectWord(word.text)}>
                         {active && <Check size={15} aria-hidden />}

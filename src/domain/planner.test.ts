@@ -238,3 +238,18 @@ test('future log includes monthly plans and upcoming daily tasks and events exac
   expect(plans.get(month)?.map((p) => p.word.text)).toEqual(['영화', '모임', '산책'])
   expect(plans.get(nextMonth)?.map((p) => p.word.text)).toEqual(['연초'])
 })
+
+test('월별 계획은 다른 달의 배정도 유지하며 변경 전후 목록이 섞이지 않는다', () => {
+  const book = addPlan(emptyDiary(), month, '원래 계획')
+  const plan = book.books[month].plans[0]
+  const day = '2027-01-02'
+  const data = {
+    ...emptyDiary(),
+    entries: { [day]: { date: day, words: [{ ...plan, planMonth: month }], updatedAt: 1 } },
+  }
+  expect(monthPlans(data, month)[0].day).toBe(day)
+  const completed = togglePlan(data, month, plan.id)
+  expect(monthPlans(completed, month)[0].word.bullet).toBe('done')
+  expect(monthPlans(data, month)[0].word.bullet).toBe('task')
+  expect(monthPlans(completed, nextMonth)).toEqual([])
+})

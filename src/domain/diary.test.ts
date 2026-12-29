@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { addDays, addMonths, isDateKey, monthDates, selectMonthDate, todayKey, weekDates } from './dates'
+import {
+  addDays,
+  addMonths,
+  isDateKey,
+  monthDates,
+  monthDays,
+  selectMonthDate,
+  todayKey,
+  weekDates,
+} from './dates'
 import {
   addWords,
   editWord,
@@ -7,6 +16,7 @@ import {
   findWordDates,
   getRepresentative,
   linkPractice,
+  recordedMonthDate,
   recordPractice,
   removeWord,
   setGoal,
@@ -118,4 +128,16 @@ describe('diary edits', () => {
     const duplicated = { ...entry, words: [...entry.words, { id: 'copy', text: entry.words[0].text }] }
     expect(() => validateDiary({ ...recorded, entries: { [date]: duplicated } })).toThrow()
   })
+})
+
+test('월 이동은 윤년과 달의 경계를 지키고 빈 기록을 제외한다', () => {
+  expect(monthDays('0004-02').at(-1)).toBe('0004-02-29')
+  expect(monthDays('1900-02')).toHaveLength(28)
+  expect(monthDays('2000-02')).toHaveLength(29)
+  expect(monthDays('2026-04')).toHaveLength(30)
+  expect(monthDays('9998-12').at(-1)).toBe('9998-12-31')
+  const entries = addWords(emptyDiary(), '2024-02-27', ['산책']).entries
+  entries['2024-02-29'] = { date: '2024-02-29', words: [], updatedAt: 0 }
+  expect(recordedMonthDate('2024-02', entries)).toBe('2024-02-27')
+  expect(recordedMonthDate('2024-03', entries)).toBe('2024-03-01')
 })

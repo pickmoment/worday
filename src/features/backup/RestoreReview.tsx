@@ -6,6 +6,10 @@ import { bookKey, compareDiaries, planRestore, type PlanLocation } from './resto
 function wordText(word: Word) {
   const details = [
     word.inspired && '영감',
+    word.reading &&
+      [word.reading.topic, word.reading.question, word.reading.lines.join(' '), word.reading.note]
+        .filter(Boolean)
+        .join(' · '),
     word.planMonth && word.planMonth + ' 계획',
     word.scheduledFor && word.scheduledFor + ' 예정',
     word.moves && word.moves + '회 이월',

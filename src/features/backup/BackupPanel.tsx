@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import type { DiaryData } from '../../domain/types'
-import { validateDiary } from '../../domain/validation'
 import CloudPanel from './CloudPanel'
 import RestoreReview from './RestoreReview'
 import { readBackup, serializeDiary } from './restore'
@@ -51,7 +50,7 @@ export default function BackupPanel({ data, restore }: Props) {
   async function apply(next: DiaryData) {
     setBusy(true)
     try {
-      await restore(validateDiary(next), data)
+      await restore(next, data)
       setPreview(undefined)
       setMessage('선택한 기록을 복원했어요.')
     } catch {

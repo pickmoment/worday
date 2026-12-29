@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CornerDownLeft, Eraser, History } from 'lucide-react'
 import { DayMargin, TaskDestination } from './DayPlans'
 import { Review } from './Review'
@@ -21,6 +21,8 @@ import { recordPractice, removeWord, unlinkPractice } from '../../domain/diary'
 import type { Change, ViewProps, Word } from '../../domain/types'
 import { DailyGoal } from '../goals/DailyGoal'
 import './day.css'
+
+const Oracle = lazy(() => import('../oracle/Oracle'))
 
 interface Props extends ViewProps {
   panelOpen: boolean
@@ -49,19 +51,24 @@ export default function DayView({
   const [bullet, setBullet] = useState<Word['bullet']>(date > today ? 'task' : undefined)
   const [destination, send] = useState<{ id: string; mode: 'carry' | 'schedule' }>()
   const [erasing, setErasing] = useState(false)
+  const [oracle, ask] = useState<{ source?: Word }>()
   const field = useRef<HTMLTextAreaElement>(null)
-  const memory = fiveYears(date)
-    .slice(0, -1)
-    .reverse()
-    .find((d) => data.entries[d]?.words.length)
+  const memory = useMemo(
+    () =>
+      fiveYears(date)
+        .slice(0, -1)
+        .reverse()
+        .find((d) => data.entries[d]?.words.length),
+    [date, data.entries],
+  )
   const [problem, setProblem] = useState('')
   const [editing, edit] = useState<EditPoint>()
   const playStroke = useWritingSound()
   const month = monthKey(date)
   const goal = data.goals[month]
   const entry = data.entries[date]
-  const selected = entry?.words.find((w) => w.id === destination?.id && w.bullet === 'task')
-  const practice = entry?.words.find((w) => w.id === entry.goalLink?.wordId)
+  const selected = destination && entry?.words.find((w) => w.id === destination.id && w.bullet === 'task')
+  const practice = entry?.goalLink && entry.words.find((w) => w.id === entry.goalLink?.wordId)
 
   useEffect(() => {
     if (panelOpen) setErasing(false)
@@ -75,10 +82,19 @@ export default function DayView({
     return () => window.removeEventListener('keydown', cancel)
   }, [erasing])
 
-  function remove(w: Word) {
-    setProblem('')
-    update((d) => removeWord(d, date, w.id))
-  }
+  const focusDraft = useCallback(() => {
+    field.current?.focus()
+    field.current?.setSelectionRange(0, 0)
+  }, [])
+  const askAbout = useCallback((source: Word) => ask({ source }), [])
+  const sendTask = useCallback((id: string, mode: 'carry' | 'schedule') => send({ id, mode }), [])
+  const remove = useCallback(
+    (w: Word) => {
+      setProblem('')
+      update((d) => removeWord(d, date, w.id))
+    },
+    [update, date],
+  )
   function add(lines: LogLine[], source: 'input' | 'practice') {
     const message = logProblem(data, date, lines)
     if (message && !(source === 'practice' && entry?.words.some((w) => w.text === goal.action))) {
@@ -141,21 +157,20 @@ export default function DayView({
           ) : (
             <LogRows
               entry={entry}
+              ask={askAbout}
               update={update}
               hasGoal={!!goal && date <= today}
-              send={(id, mode) => send({ id, mode })}
+              send={sendTask}
               editing={editing}
               edit={edit}
               erase={remove}
-              focusDraft={() => {
-                field.current?.focus()
-                field.current?.setSelectionRange(0, 0)
-              }}
+              focusDraft={focusDraft}
             />
           )}
           <div className="direct" inert={erasing}>
             <DraftBullet
               value={bullet}
+              ask={() => ask({})}
               choose={(type) => {
                 setBullet(type)
                 field.current?.focus()
@@ -229,6 +244,18 @@ export default function DayView({
           </button>
         )}
       </article>
+      {oracle && (
+        <Suspense fallback={null}>
+          <Oracle
+            date={date}
+            data={data}
+            update={update}
+            source={oracle.source}
+            draft={draftText(draft)}
+            close={() => ask(undefined)}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }

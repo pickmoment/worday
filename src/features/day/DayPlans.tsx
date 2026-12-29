@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { DeferredDetails } from '../../ui/DeferredDetails'
+import { memo, useState } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { logProblem, migrateTask } from '../../domain/bullets'
 import { addDays, addMonths, monthKey } from '../../domain/dates'
@@ -9,7 +10,7 @@ import './dayPlans.css'
 
 type Props = Pick<ViewProps, 'data' | 'update' | 'date' | 'today'>
 
-export function DayMargin({
+export const DayMargin = memo(function DayMargin({
   data,
   update,
   date,
@@ -26,23 +27,24 @@ export function DayMargin({
   return (
     <aside className="day-margin">
       {plans.length > 0 && (
-        <details>
-          <summary>이달의 계획 · {plans.length}</summary>
-          {plans.map((plan) => (
-            <button
-              key={plan.id}
-              aria-label={plan.text + ' 이날로 가져오기'}
-              onClick={() => {
-                const problem = logProblem(data, date, [plan])
-                notify(problem ?? '')
-                if (!problem) update((d) => assignPlan(d, month, plan.id, date))
-              }}
-            >
-              <ArrowUpRight size={15} />
-              {plan.text}
-            </button>
-          ))}
-        </details>
+        <DeferredDetails summary={'이달의 계획 · ' + plans.length}>
+          {() =>
+            plans.map((plan) => (
+              <button
+                key={plan.id}
+                aria-label={plan.text + ' 이날로 가져오기'}
+                onClick={() => {
+                  const problem = logProblem(data, date, [plan])
+                  notify(problem ?? '')
+                  if (!problem) update((d) => assignPlan(d, month, plan.id, date))
+                }}
+              >
+                <ArrowUpRight size={15} />
+                {plan.text}
+              </button>
+            ))
+          }
+        </DeferredDetails>
       )}
       {habits.map((habit) => {
         const checked = habit.days.includes(date)
@@ -60,7 +62,7 @@ export function DayMargin({
       })}
     </aside>
   )
-}
+})
 
 export function TaskDestination({
   data,

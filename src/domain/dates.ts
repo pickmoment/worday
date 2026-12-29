@@ -80,6 +80,12 @@ export function fiveYears(date: string): string[] {
   return Array.from({ length: end - first + 1 }, (_, i) => String(first + i).padStart(4, '0') + date.slice(4))
 }
 
+// Day keys inside a single month, without the leading and trailing calendar cells.
+export function monthDays(month: string) {
+  const end = localDate(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate()
+  return Array.from({ length: end }, (_, i) => month + '-' + String(i + 1).padStart(2, '0'))
+}
+
 export function monthDates(dateOrMonth: string): string[] {
   const first = `${monthKey(dateOrMonth)}-01`
   const start = parseDateKey(first)

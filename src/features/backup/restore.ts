@@ -50,7 +50,11 @@ function sameWord(a: Word, b: Word) {
     !!a.inspired === !!b.inspired &&
     (a.moves ?? 0) === (b.moves ?? 0) &&
     a.planMonth === b.planMonth &&
-    a.scheduledFor === b.scheduledFor
+    a.scheduledFor === b.scheduledFor &&
+    a.reading?.question === b.reading?.question &&
+    a.reading?.topic === b.reading?.topic &&
+    (!a.reading || a.reading.lines.every((line, index) => line === b.reading?.lines[index])) &&
+    a.reading?.note === b.reading?.note
   )
 }
 

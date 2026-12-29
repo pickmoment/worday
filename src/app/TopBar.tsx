@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Settings, Search } from 'lucide-react'
 import worday from '../assets/worday.svg'
 import { parseDateKey, weekDates } from '../domain/dates'
-import type { View } from '../domain/types'
+import type { DiaryData, View } from '../domain/types'
 import type { useNavigation } from './useNavigation'
 
 const modes = [
@@ -26,14 +27,12 @@ function dateTitle(view: View, date: string) {
 }
 
 type Navigation = ReturnType<typeof useNavigation>
-export function TopBar({
+export const TopBar = memo(function TopBar({
   nav,
-  settings,
-  index,
+  open,
 }: {
   nav: Navigation
-  settings: () => void
-  index: () => void
+  open: (panel: 'settings' | 'index') => void
 }) {
   const { date, today, view, navigate } = nav
   return (
@@ -53,18 +52,23 @@ export function TopBar({
           </button>
         ))}
       </nav>
-      <button className="icon-button index-tool" aria-label="색인" title="색인 · 기록 검색" onClick={index}>
+      <button
+        className="icon-button index-tool"
+        aria-label="색인"
+        title="색인 · 기록 검색"
+        onClick={() => open('index')}
+      >
         <Search size={19} />
         <span>색인</span>
       </button>
-      <button className="icon-button" aria-label="설정" title="설정" onClick={settings}>
+      <button className="icon-button" aria-label="설정" title="설정" onClick={() => open('settings')}>
         <Settings size={21} />
       </button>
     </header>
   )
-}
+})
 
-export function Period({ nav, dates }: { nav: Navigation; dates: string[] }) {
+export function Period({ nav, entries }: { nav: Navigation; entries: DiaryData['entries'] }) {
   const { date, today, view, navigate, last, move } = nav
   const unit = { day: '날', week: '주', month: '달', years: '날', future: '달' }[view]
   return (
@@ -77,7 +81,7 @@ export function Period({ nav, dates }: { nav: Navigation; dates: string[] }) {
         <button
           className="icon-button"
           disabled={date < '0001-02-01'}
-          onClick={() => move(-1, dates)}
+          onClick={() => move(-1, entries)}
           aria-label={view === 'day' || view === 'years' ? '전날' : '이전 ' + unit}
         >
           <ChevronLeft />
@@ -101,7 +105,7 @@ export function Period({ nav, dates }: { nav: Navigation; dates: string[] }) {
         <button
           className="icon-button"
           disabled={last}
-          onClick={() => move(1, dates)}
+          onClick={() => move(1, entries)}
           aria-label={view === 'day' || view === 'years' ? '다음 날' : '다음 ' + unit}
         >
           <ChevronRight />

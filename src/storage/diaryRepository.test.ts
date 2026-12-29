@@ -274,3 +274,83 @@ test('undo cannot consume a more recent edit committed in another tab', async ()
   ).rejects.toThrow(DiaryConflictError)
   expect(await first.load()).toEqual(other)
 })
+
+test('coalesces queued drafts without crossing a date or a committed edit', async () => {
+  const [repository] = repositories()
+  const store = new DiaryStore(repository)
+  const stop = store.subscribe(() => {})
+  try {
+    await vi.waitFor(() => expect(store.getSnapshot().ready).toBe(true))
+    const commit = vi.spyOn(repository, 'commit')
+    const { setDraft, update } = store.getSnapshot()
+    const date = '2026-12-24'
+    setDraft(date, 'a')
+    setDraft(date, 'ab')
+    setDraft(date, 'abc')
+    setDraft('2026-12-25', 'next')
+    update((data) => addWords(data, date, ['abc']), { date, text: '' })
+    setDraft(date, '1')
+    setDraft(date, '12')
+    await vi.waitFor(() => expect(store.getSnapshot().saving).toBe(false))
+    expect(commit.mock.calls.map(([, , after]) => after.drafts[date])).toEqual([
+      'a',
+      'abc',
+      'abc',
+      undefined,
+      '12',
+    ])
+    const saved = await repository.load()
+    expect(saved.data.entries[date].words[0].text).toBe('abc')
+    expect(saved.drafts).toEqual({ [date]: '12', '2026-12-25': 'next' })
+    expect(saved.history.edits).toHaveLength(1)
+  } finally {
+    stop()
+  }
+})
+
+test('validates edited rows and cross-row links even on the local fast path', async () => {
+  const [repo] = repositories()
+  const month = '2026-12',
+    date = '2026-12-01'
+  const initial = await repo.load()
+  const goal = setGoal(addPlan(initial.data, month, '걷기'), month, {
+    value: '배움',
+    title: '독서',
+    action: '읽기',
+  })
+  const data = recordPractice(goal, date)
+  const saved = await repo.commit(initial, initial, { data, drafts: {} })
+  expect(saved.data).toBe(data)
+  const page = data.entries[date]
+  const book = data.books[month]
+  const plan = book.plans[0]
+  const badEntry = (words: typeof page.words) => ({
+    ...data,
+    entries: { ...data.entries, [date]: { ...page, words } },
+  })
+  for (const invalid of [
+    badEntry([...page.words, page.words[0]]),
+    badEntry([{ ...page.words[0], text: ' ' }]),
+    badEntry([...page.words, { ...plan, planMonth: month }]),
+    { ...data, books: { [month]: { ...book, plans: [plan, plan] } } },
+    { ...data, goals: {} },
+  ]) {
+    await expect(async () => repo.commit(saved, saved, { data: invalid, drafts: {} })).rejects.toThrow(
+      '유효하지 않은',
+    )
+  }
+  expect(await repo.load()).toEqual(saved)
+})
+
+test('separate valid changes cannot introduce duplicate plan IDs across tabs', async () => {
+  const [a, b] = repositories(2)
+  const date = '2026-04-15',
+    month = '2026-04'
+  const start = await a.load()
+  const book = addPlan(start.data, month, '계획')
+  const assigned = assignPlan(book, month, book.books[month].plans[0].id, date)
+  const dayOnly = { ...assigned, books: {} }
+  const first = await a.commit(start, start, { data: book, drafts: {} })
+  await expect(b.commit(start, start, { data: dayOnly, drafts: {} })).rejects.toThrow(DiaryConflictError)
+  expect(await a.load()).toEqual(first)
+})

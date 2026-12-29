@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { displayWord } from '../../domain/bullets'
 import { fiveYears, isDateKey, monthKey, parseDateKey } from '../../domain/dates'
@@ -39,7 +39,14 @@ function sameDayLines(data: DiaryData, day: string, today: string, filter: Filte
 function summariesFor(data: DiaryData, dates: string[], today: string, filter: Filter) {
   const years = dates.map((day) => sameDayLines(data, day, today, filter))
   const counts = new Map<string, number>()
-  const keys = (text: string) => [normalizeWord(text), ...extractTags(text)]
+  const knownKeys = new Map<string, string[]>()
+  const keys = (text: string) => {
+    const cached = knownKeys.get(text)
+    if (cached) return cached
+    const values = [normalizeWord(text), ...extractTags(text)]
+    knownKeys.set(text, values)
+    return values
+  }
   if (filter === '반복') {
     for (const lines of years) {
       // Count each phrase or tag once per year, even when multiple entries use it.
@@ -75,9 +82,9 @@ export default function YearsView({
   navigate,
   heading,
 }: ViewProps & { heading: ReactNode }) {
-  const dates = fiveYears(date)
+  const dates = useMemo(() => fiveYears(date), [date])
   const [filter, setFilter] = useState<Filter>('전체')
-  const summaries = summariesFor(data, dates, today, filter)
+  const summaries = useMemo(() => summariesFor(data, dates, today, filter), [data, dates, today, filter])
 
   function yearEntry(day: string) {
     const valid = isDateKey(day)

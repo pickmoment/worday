@@ -1,4 +1,4 @@
-import { isDateKey, isMonthKey, monthKey } from './dates'
+import { isDateKey, isMonthKey, monthDays, monthKey, selectMonthDate } from './dates'
 import { ENTRY_LIMIT, TEXT_LIMIT, WORD_LIMIT } from './limits'
 import type { DiaryData, Entry, Goal, Word } from './types'
 
@@ -173,6 +173,13 @@ export function unlinkPractice(data: DiaryData, date: string, now = Date.now()):
   const next = { ...entry }
   delete next.goalLink
   return putEntry(data, next, now)
+}
+
+export function recordedMonthDate(month: string, entries: DiaryData['entries']) {
+  return selectMonthDate(
+    month,
+    monthDays(month).filter((day) => entries[day]?.words.length),
+  )
 }
 
 export function findWordDates(data: DiaryData, text: string): string[] {

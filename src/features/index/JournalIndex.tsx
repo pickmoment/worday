@@ -14,6 +14,7 @@ const filters: [label: string, includes: (word: Word, date: string, today: strin
   ['중요', (word) => !!word.important],
   ['영감', (word) => word.bullet === 'idea' || !!word.inspired],
   ['사건', (word) => word.bullet === 'event'],
+  ['주역', (word) => !!word.reading],
   [
     '예정',
     (word, date, today) =>
@@ -42,7 +43,7 @@ export default function JournalIndex({
     () => buildIndex(data.entries, data.books),
     [data.entries, data.books],
   )
-  const activeTag = collections.some(({ tag }) => tag === collection) ? collection : undefined
+  const activeTag = collection && collections.some(({ tag }) => tag === collection) ? collection : undefined
   const results = useMemo(() => {
     const includes = filters[filter][1]
     const queryTag = exactTagQuery(text)
@@ -51,7 +52,7 @@ export default function JournalIndex({
       if (!includes(row.word, row.date, today) || (activeTag && !row.tags.includes(activeTag))) continue
       const match = queryTag
         ? row.tags.includes(queryTag)
-        : row.date.includes(text) || normalizeWord(row.word.text).toLowerCase().includes(text)
+        : row.date.includes(text) || row.searchText.includes(text)
       if (match) matches.push(row)
       if (matches.length > limit) break
     }

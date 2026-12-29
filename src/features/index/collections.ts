@@ -6,6 +6,7 @@ const exactTagPattern = /^[#＃]([\p{L}\p{N}][\p{L}\p{M}\p{N}_]*)$/u
 const compareTags = new Intl.Collator('ko', { numeric: true })
 
 export function extractTags(text: string): string[] {
+  if (!text.includes('#') && !text.includes('＃')) return []
   const normalized = text.toLowerCase().normalize('NFC')
   return [...new Set(Array.from(normalized.matchAll(tagPattern), (match) => '#' + match[1]))]
 }
@@ -20,6 +21,7 @@ export interface IndexRow {
   date: string
   word: Word
   tags: string[]
+  searchText: string
 }
 
 export function buildIndex(entries: DiaryData['entries'], books: DiaryData['books']) {
@@ -29,8 +31,13 @@ export function buildIndex(entries: DiaryData['entries'], books: DiaryData['book
   for (const date of dates) {
     const entry = entries[date]
     for (const word of entry?.words ?? books[date].plans) {
-      const tags = extractTags(word.text)
-      rows.push({ date, word, tags, kind: entry ? 'day' : 'month' })
+      const reading = word.reading
+      // A search input is single-line. Keep the field boundaries intact.
+      const searchText = (
+        reading ? [word.text, reading.question, reading.topic, reading.note].join('\n') : word.text
+      ).toLowerCase()
+      const tags = extractTags(searchText)
+      rows.push({ date, word, tags, searchText, kind: entry ? 'day' : 'month' })
       for (const tag of tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
     }
   }

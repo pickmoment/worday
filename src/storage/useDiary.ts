@@ -27,6 +27,7 @@ interface DraftChange {
 }
 
 interface PendingChange {
+  draftDate?: string
   before: DiaryContents
   after: DiaryContents
   action?: HistoryAction
@@ -185,7 +186,12 @@ export class DiaryStore {
     if (data === before.data && drafts === before.drafts) return
     const after = { data, drafts }
     const action = step ?? recordEdit(before.data, data)
-    this.pending.push({ before, after, action })
+    const draftDate = data === before.data ? draft?.date : undefined
+    const tail = this.pending.at(-1)
+    // Never change the write in flight, or cross a committed edit or date boundary.
+    if (draftDate && tail && this.pending.length > 1 && tail.draftDate === draftDate) {
+      tail.after = after
+    } else this.pending.push({ before, after, action, draftDate })
     this.publish({ ...after, history: advance(this.state.history, action) })
     this.startSaving()
   }

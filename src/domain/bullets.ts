@@ -11,6 +11,7 @@ const glyphs: Record<NonNullable<Word['bullet']>, string> = {
   idea: '!',
   cancelled: '⊘',
   scheduled: '‹',
+  oracle: '☯',
 }
 
 export function bulletGlyph(word: Word): string {
@@ -167,7 +168,8 @@ export function setBullet(
 ): DiaryData {
   const entry = data.entries[date]
   const word = entry?.words.find((item) => item.id === id)
-  if (!word || word.bullet === bullet || bullet === 'scheduled') return data
+  if (!word || word.reading || word.bullet === bullet || bullet === 'scheduled' || bullet === 'oracle')
+    return data
   const updated = { ...word }
   if (word.bullet === 'idea') updated.inspired = true
   if (bullet === 'idea') delete updated.inspired

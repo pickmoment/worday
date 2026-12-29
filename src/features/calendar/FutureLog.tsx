@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { displayWord } from '../../domain/bullets'
-import { addMonths, monthKey, selectMonthDate } from '../../domain/dates'
+import { addMonths, monthKey } from '../../domain/dates'
+import { recordedMonthDate } from '../../domain/diary'
 import { futurePlans } from '../../domain/planner'
 import type { ViewProps } from '../../domain/types'
 import { PlanInput } from './MonthlyPlans'
@@ -32,7 +33,7 @@ export default function FutureLog({
           ? date
           : monthKey(today) === month
             ? today
-            : selectMonthDate(month, Object.keys(data.entries))
+            : recordedMonthDate(month, data.entries)
       navigate(target, 'month')
     }
     return (

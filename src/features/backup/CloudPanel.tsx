@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { CloudUpload, RefreshCw, Unplug } from 'lucide-react'
 import type { DiaryData } from '../../domain/types'
 import {
@@ -56,23 +56,29 @@ function BackupStatus({ data }: { data: DiaryData }) {
   )
 }
 
-function Summary({ data }: { data: DiaryData }) {
-  const dates = Object.keys(data.entries).sort()
+const Summary = memo(function Summary({ data }: { data: DiaryData }) {
+  const dates = Object.keys(data.entries)
   const goals = Object.keys(data.goals)
   const books = Object.keys(data.books)
-  const keys = [...dates, ...goals, ...books].sort()
+  let first = '',
+    last = ''
+  for (const keys of [dates, goals, books])
+    for (const key of keys) {
+      if (!first || key < first) first = key
+      if (key > last) last = key
+    }
   return (
     <p>
-      {keys.length > 0 && (
+      {first && (
         <>
-          {keys[0]} ~ {keys[keys.length - 1]}
+          {first} ~ {last}
           <br />
         </>
       )}
       일기 {dates.length}개 · 월간 노트 {books.length}개 · 목표 {goals.length}개 · 설정
     </p>
   )
-}
+})
 
 interface Props {
   data: DiaryData

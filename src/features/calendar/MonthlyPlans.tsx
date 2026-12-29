@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent } from 'react'
+import { memo, useMemo, useState, type KeyboardEvent } from 'react'
 import { CalendarPlus, Check, Ellipsis, Plus, Trash2, X } from 'lucide-react'
-import { addMonths, monthDates, monthKey } from '../../domain/dates'
+import { addMonths, monthDays, monthKey } from '../../domain/dates'
 import { PriorityMark } from '../../ui/PriorityMark'
 import { bulletGlyph } from '../../domain/bullets'
 import { TEXT_LIMIT } from '../../domain/limits'
@@ -38,6 +38,17 @@ export function PlanInput(props: BookProps & { label: string; habit?: boolean; p
   const [error, setError] = useState(false)
   const { label, habit, month } = props
   const [selected, choose] = useState('')
+  const choices = useMemo(
+    () =>
+      props.pickDate
+        ? monthDays(month).map((day) => (
+            <option value={day} key={day}>
+              {Number(day.slice(8))}일
+            </option>
+          ))
+        : null,
+    [month, props.pickDate],
+  )
   const add: Change = (d) => (habit ? addHabit(d, month, text) : addPlan(d, month, text, selected))
 
   return (
@@ -80,13 +91,7 @@ export function PlanInput(props: BookProps & { label: string; habit?: boolean; p
               }}
             >
               <option value="">날짜 미정</option>
-              {monthDates(month)
-                .filter((day) => monthKey(day) === month)
-                .map((day) => (
-                  <option value={day} key={day}>
-                    {Number(day.slice(8))}일
-                  </option>
-                ))}
+              {choices}
             </select>
           </label>
         )}
@@ -306,11 +311,11 @@ function HabitLine(props: BookProps & { habit: Habit; date: string; today: strin
   )
 }
 
-export function MonthlyPlans({ date, today, data, update, navigate }: ViewProps) {
+export const MonthlyPlans = memo(function MonthlyPlans({ date, today, data, update, navigate }: ViewProps) {
   const month = monthKey(date)
   const props = { month, data, update }
-  const plans = monthPlans(data, month)
-  const days = monthDates(month).filter((day) => monthKey(day) === month)
+  const plans = useMemo(() => monthPlans(data, month), [data, month])
+  const days = useMemo(() => monthDays(month), [month])
   const habits = data.books[month]?.habits || []
 
   return (
@@ -343,4 +348,4 @@ export function MonthlyPlans({ date, today, data, update, navigate }: ViewProps)
       </section>
     </>
   )
-}
+})

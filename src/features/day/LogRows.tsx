@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import {
   Bookmark,
   ArrowRight,
@@ -30,6 +30,7 @@ interface Props {
   entry?: Entry
   update: ViewProps['update']
   open?: () => void
+  ask?: (source: Word) => void
   hasGoal?: boolean
   editing?: EditPoint
   edit?: (point?: EditPoint) => void
@@ -46,10 +47,11 @@ const types = [
   ['cancelled', '⊘', '취소'],
 ] as const
 
-export function LogRows({
+export const LogRows = memo(function LogRows({
   entry,
   update,
   open,
+  ask,
   carry,
   send,
   hasGoal,
@@ -97,7 +99,7 @@ export function LogRows({
     }
     origin.current = button
     const box = button.getBoundingClientRect()
-    setMenu({ id, mode, above: box.bottom > window.innerHeight - 178 && box.top > 178 })
+    setMenu({ id, mode, above: box.bottom > window.innerHeight - 220 && box.top > 220 })
   }
 
   if (!entry) return null
@@ -177,8 +179,8 @@ export function LogRows({
         ) : (
           <button
             className="log-text"
-            aria-label={w.text + (carry ? ' 지난 기록 열기' : ' 편집')}
-            onClick={() => (open ? open() : edit?.({ id: w.id, edge: 'end' }))}
+            aria-label={w.text + (carry ? ' 지난 기록 열기' : w.reading ? ' 점괘 보기' : ' 편집')}
+            onClick={() => (open ? open() : w.reading ? ask?.(w) : edit?.({ id: w.id, edge: 'end' }))}
           >
             {entry.goalLink?.wordId === w.id && <Bookmark size={14} fill="currentColor" aria-label="실천" />}
             {w.text}
@@ -225,19 +227,30 @@ export function LogRows({
           >
             {active.mode === 'type' ? (
               <>
-                {types.map(([type, glyph, label]) => (
+                {w.reading ? (
                   <button
-                    key={label}
-                    aria-pressed={w.bullet === type}
                     onClick={() => {
-                      update((d) => setBullet(d, date, w.id, type))
                       close()
+                      edit?.({ id: w.id, edge: 'end' })
                     }}
                   >
-                    <b aria-hidden>{glyph}</b>
-                    {label}
+                    제목 수정
                   </button>
-                ))}
+                ) : (
+                  types.map(([type, glyph, label]) => (
+                    <button
+                      key={label}
+                      aria-pressed={w.bullet === type}
+                      onClick={() => {
+                        update((d) => setBullet(d, date, w.id, type))
+                        close()
+                      }}
+                    >
+                      <b aria-hidden>{glyph}</b>
+                      {label}
+                    </button>
+                  ))
+                )}
                 <button
                   aria-pressed={!!w.important}
                   onClick={() => {
@@ -291,6 +304,18 @@ export function LogRows({
                     </button>
                   </>
                 )}
+                {ask && (
+                  <button
+                    className="line-oracle"
+                    onClick={() => {
+                      close()
+                      ask(w)
+                    }}
+                  >
+                    <b aria-hidden>☯</b>
+                    {w.reading ? '점괘 보기' : '주역에 묻기'}
+                  </button>
+                )}
                 {hasGoal && (
                   <button
                     className="line-goal"
@@ -334,4 +359,4 @@ export function LogRows({
       </div>
     )
   })
-}
+})

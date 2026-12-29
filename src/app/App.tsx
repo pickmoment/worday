@@ -33,11 +33,8 @@ export function App() {
   const [destination, jump] = useState<{ day: string; id: string; keyboard: boolean }>()
   const [copyMessage, showCopy] = useState('')
   const { data, update, loading, saving, error, conflict } = store
-  const dates = useMemo(
-    () => Object.keys(data.entries).filter((d) => data.entries[d].words.length),
-    [data.entries],
-  )
   const { date, today, view, navigate } = nav
+  const heading = useMemo(() => <Period nav={nav} entries={data.entries} />, [nav, data.entries])
   const props = {
     date,
     today,
@@ -46,7 +43,7 @@ export function App() {
     data,
     update,
     editGoal: open,
-    heading: <Period nav={nav} dates={dates} />,
+    heading,
   }
   const { step, history } = store
   const canUndo = !error && history.position > 0
@@ -119,7 +116,6 @@ export function App() {
       </button>
     </>
   )
-  const settings = () => open('settings')
   const close = () => open('')
   useEffect(() => {
     if (!destination || view !== 'day' || destination.day !== date) return
@@ -178,7 +174,7 @@ export function App() {
     )
   return (
     <div className="shell" onClickCapture={releasePointerFocus}>
-      <TopBar nav={nav} settings={settings} index={() => open('index')} />
+      <TopBar nav={nav} open={open} />
       {error && (
         <aside className="notice" role="alert">
           {error}

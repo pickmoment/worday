@@ -1,5 +1,5 @@
 import { setBullet, toggleImportant, toggleTask } from './bullets'
-import { isDateKey, isMonthKey, monthKey, parseDateKey } from './dates'
+import { isDateKey, isMonthKey, monthDays, monthKey, parseDateKey } from './dates'
 import { editWord, normalizeWord, putEntry, removeWord } from './diary'
 import { ENTRY_LIMIT, TEXT_LIMIT, WORD_LIMIT } from './limits'
 import type { DiaryData, MonthBook, Word } from './types'
@@ -22,32 +22,49 @@ function validText(text: string): boolean {
   return text.length > 0 && text.length <= TEXT_LIMIT
 }
 
-export function monthPlans(data: DiaryData, month: string): MonthPlan[] {
-  const assigned: { word: Word; day: string }[] = []
-  for (const [day, entry] of Object.entries(data.entries)) {
-    for (const word of entry.words) {
-      if (word.planMonth === month) assigned.push({ word, day })
+// A plan can be attached to a day outside its own month in older backups.
+// Index by planMonth once per immutable entries snapshot, not by the date prefix.
+type AssignedPlan = Required<MonthPlan>
+const assignedByEntries = new WeakMap<DiaryData['entries'], Map<string, AssignedPlan[]>>()
+function assignedPlans(entries: DiaryData['entries']) {
+  const cached = assignedByEntries.get(entries)
+  if (cached) return cached
+  const groups = new Map<string, AssignedPlan[]>()
+  for (const day in entries) {
+    for (const word of entries[day].words) {
+      if (!word.planMonth) continue
+      let group = groups.get(word.planMonth)
+      if (!group) {
+        group = []
+        groups.set(word.planMonth, group)
+      }
+      group.push({ word, day })
     }
   }
-  assigned.sort((left, right) => left.day.localeCompare(right.day))
+  for (const group of groups.values()) group.sort((left, right) => left.day.localeCompare(right.day))
+  assignedByEntries.set(entries, groups)
+  return groups
+}
+
+export function monthPlans(data: DiaryData, month: string): MonthPlan[] {
+  const assigned = assignedPlans(data.entries).get(month) ?? []
   const unassigned = (data.books[month]?.plans ?? []).map((word) => ({ word }))
   return [...unassigned, ...assigned]
 }
 
-// Build the six-month spread in one pass. Dated tasks and events written
-// directly on a future daily page belong here too, even without a monthly plan.
 export function futurePlans(data: DiaryData, months: string[], today: string) {
-  const groups = new Map<string, MonthPlan[]>(
-    months.map((month) => [month, (data.books[month]?.plans ?? []).map((word) => ({ word }))]),
-  )
-  for (const day of Object.keys(data.entries).sort()) {
-    const month = monthKey(day)
-    if (!groups.has(month)) continue
-    for (const word of data.entries[day].words) {
-      if (word.planMonth === month || (day > today && (word.bullet === 'task' || word.bullet === 'event'))) {
-        groups.get(month)?.push({ word, day })
+  const groups = new Map<string, MonthPlan[]>()
+  for (const month of months) {
+    const plans: MonthPlan[] = (data.books[month]?.plans ?? []).map((word) => ({ word }))
+    for (const day of monthDays(month)) {
+      const entry = data.entries[day]
+      if (!entry) continue
+      for (const word of entry.words) {
+        if (word.planMonth === month || (day > today && (word.bullet === 'task' || word.bullet === 'event')))
+          plans.push({ word, day })
       }
     }
+    groups.set(month, plans)
   }
   return groups
 }
