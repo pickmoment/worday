@@ -19,7 +19,7 @@ Vite의 `VITE_` 값은 브라우저에서 볼 수 있습니다. 클라이언트 
 
 1. [Google Cloud 콘솔](https://console.cloud.google.com/)에서 프로젝트를 만들고 Google Drive API를 활성화합니다.
 2. Google Auth Platform에서 앱 이름, 지원 연락처, 대상 사용자 등을 설정합니다. 테스트 상태에서는 테스트 계정을 추가합니다. 데이터 액세스 범위는 `https://www.googleapis.com/auth/drive.file` 하나를 요청합니다.
-3. 웹 애플리케이션용 OAuth 클라이언트를 만들고 승인된 JavaScript 출처에 `https://diary.example.com`처럼 **경로를 제외한 출처**를 등록합니다. 개발 환경도 사용하면 개발 출처를 별도로 추가합니다.
+3. 웹 애플리케이션용 OAuth 클라이언트를 만들고 승인된 JavaScript 출처에 `https://pickmoment.github.io`처럼 **경로를 제외한 출처**를 등록합니다. 개발 환경도 사용하면 개발 출처를 별도로 추가합니다.
 4. 클라이언트 ID를 `VITE_GOOGLE_CLIENT_ID`에 넣습니다. [Google Identity Services 토큰 모델](https://developers.google.com/identity/oauth2/web/guides/use-token-model)의 팝업을 사용합니다. 사용자가 Google Drive를 선택할 때만 Google 스크립트를 불러옵니다.
 
 연결하면 [drive.file](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) 범위에서 Worday 백업 목록을 조회합니다. 첫 업로드 때 필요한 경우에만 `Worday` 폴더를 만듭니다. 앱 등록을 바꾸면 과거에 만든 파일을 새 앱에서 찾지 못할 수 있습니다.
@@ -28,7 +28,7 @@ Vite의 `VITE_` 값은 브라우저에서 볼 수 있습니다. 클라이언트 
 
 1. [Dropbox App Console](https://www.dropbox.com/developers/apps)에서 Scoped access와 **App folder**를 선택해 앱을 만듭니다. 앱 폴더 제한은 콘솔에서 지정해야 합니다.
 2. Permissions에서 `files.metadata.read`, `files.content.read`, `files.content.write`를 활성화하고 저장합니다.
-3. Settings의 Redirect URIs에 전체 콜백 주소를 등록합니다. 루트 배포의 예는 `https://diary.example.com/oauth-callback.html`입니다. 앱을 하위 경로에 배포하면 Vite의 base 경로까지 포함합니다. 개발 주소는 `http://localhost:5173/oauth-callback.html`입니다.
+3. Settings의 Redirect URIs에 전체 콜백 주소를 등록합니다. GitHub Pages 배포 주소는 `https://pickmoment.github.io/worday/oauth-callback.html`입니다. 기본 개발 주소는 `http://localhost:5173/worday/oauth-callback.html`입니다.
 4. App key를 `VITE_DROPBOX_APP_KEY`에 넣습니다. [Authorization Code + PKCE](https://developers.dropbox.com/oauth-guide) 방식으로 단기 액세스 토큰만 발급받습니다.
 
 정적 호스트에서 `oauth-callback.html` 요청이 SPA의 index.html로 바뀌지 않도록 합니다. 콜백의 인라인 스크립트가 실행되고 팝업이 원래 창에 응답할 수 있어야 합니다. 보안 헤더를 따로 설정한다면 팝업 연결을 유지하는 `Cross-Origin-Opener-Policy: same-origin-allow-popups`를 검토하세요. 인증 코드가 포함된 콜백 쿼리를 로그에 남기지 않도록 설정하고 콜백 응답은 `Cache-Control: no-store`로 제공합니다.

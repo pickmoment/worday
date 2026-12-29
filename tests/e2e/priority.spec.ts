@@ -16,7 +16,7 @@ const positions = (row: Locator) =>
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-29T16:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
 })
 
 test('여백의 별표는 마우스와 키보드로 바꾸고 기호, 줄 위치, 이력은 유지한다', async ({ page }, info) => {

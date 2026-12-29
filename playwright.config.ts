@@ -1,9 +1,11 @@
 import { defineConfig } from '@playwright/test'
 
+const baseURL = 'http://localhost:4173/worday/'
+
 export default defineConfig({
   testDir: './tests/e2e',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL,
     channel: 'chromium',
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
@@ -11,6 +13,6 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run preview -- --port 4173 --strictPort --bypass-lock',
-    url: 'http://localhost:4173',
+    url: baseURL,
   },
 })

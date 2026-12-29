@@ -13,7 +13,7 @@ async function write(page: Page, mode: string, text: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-29T17:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
 })
 test('오프라인에서 기호를 바꾸고 월간과 5년 일기로 이어진다', async ({ page, context }) => {
   await page.evaluate(async () => {

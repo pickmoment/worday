@@ -24,7 +24,7 @@ async function capture(page: Page, info: TestInfo, name: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-29T16:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
 })
 test('기호와 이월 횟수가 남고 두 날짜의 기록이 한 번에 복원된다', async ({ page }, info) => {
   await write(page, '* [] 겨울 산행 지도 만들기 #여행\no 오랜 친구에게 온 편지\n- 눈이 내려 길이 환하다')
@@ -155,7 +155,7 @@ test('주간에서 할 일을 검토하고 회고를 남긴다', async ({ page }
 })
 
 test('5년 일기에서 연도를 넘나들며 중요·영감·실천·반복 기록을 본다', async ({ page }) => {
-  await page.goto('/#/day/2025-12-29')
+  await page.goto('./#/day/2025-12-29')
   await write(page, '* [] 수선 맡기기\n! 겨울 소설 #독서')
   await btn(page, '오늘').click()
   await write(page, 'x 책 반납 #독서\n- 점심 산책')
@@ -196,7 +196,7 @@ test('주간 회고는 페이지를 넘겨도 남고 월 계획과 습관을 파
   const other = await browser.newPage({ timezoneId: 'Asia/Seoul' })
   try {
     await other.clock.setFixedTime(new Date('2026-12-29T16:00:00+09:00'))
-    await other.goto('/')
+    await other.goto('./')
     await btn(other, '설정').click()
     await other.getByLabel('백업 파일 선택').setInputFiles(file)
     await btn(other, '복원하기').click()

@@ -4,7 +4,7 @@ test.use({ viewport: { width: 320, height: 720 }, hasTouch: true })
 
 test('목표를 실천하고 다음 행동을 고쳐도 지난 엽서와 달력의 실천은 유지된다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-29T20:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('월간').click()
   await button('이달의 중심 목표').click()
@@ -65,7 +65,7 @@ test('목표를 실천하고 다음 행동을 고쳐도 지난 엽서와 달력�
 
 test('여섯 주가 있는 달도 320px 너비에서 날짜마다 44px 이상의 영역을 확보한다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-15T12:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('button', { name: '월간', exact: true }).click()
   await expect(page.locator('.cal-grid > *')).toHaveCount(7 + 42)
   const days = page.locator('.cal-grid button')

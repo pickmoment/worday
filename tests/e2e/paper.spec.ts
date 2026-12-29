@@ -11,7 +11,7 @@ async function write(page: Page, text: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-29T17:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
 })
 test('새 줄과 기존 줄을 쓸 때 수첩의 줄 위에 테두리가 생기지 않는다', async ({ page }, info) => {
   for (const selector of ['.direct', '.line-editor']) {
@@ -396,12 +396,12 @@ test('날짜 이동, 이월, 불릿과 본문 편집, 줄 이동까지 한 단�
   await expect(lines(page)).toHaveText(['반납', '걷기'])
 })
 test('왼쪽은 빈 날과 초안을 건너뛰고 선택일보다 앞선 가장 가까운 기록을 보여준다', async ({ page }, info) => {
-  await page.goto('/#/day/2026-11-30')
+  await page.goto('./#/day/2026-11-30')
   await write(page, '겨울의 시작')
-  await page.goto('/#/day/2026-12-26')
+  await page.goto('./#/day/2026-12-26')
   await expect(btn(page, '2026-11-30 일기')).toBeVisible()
   await write(page, '오후에 눈이 내렸다')
-  await page.goto('/#/day/2026-12-28')
+  await page.goto('./#/day/2026-12-28')
   await expect(btn(page, '2026-12-26 일기')).toBeVisible()
   await page.getByLabel('직접 적기').fill('쓰는 중')
   await btn(page, '오늘').click()
@@ -418,10 +418,10 @@ test('왼쪽은 빈 날과 초안을 건너뛰고 선택일보다 앞선 가장 
 })
 
 test('며칠 전 기록과 더 오래된 미완료 할 일을 각각 펼친 날짜로 이월한다', async ({ page }, info) => {
-  await page.goto('/#/day/2026-11-30')
+  await page.goto('./#/day/2026-11-30')
   await expect(page).toHaveURL(/day\/2026-11-30$/)
   await write(page, '[] 겨울 코트 수선\nx 편지 보내기')
-  await page.goto('/#/day/2026-12-26')
+  await page.goto('./#/day/2026-12-26')
   await expect(btn(page, '2026-11-30 일기')).toBeVisible()
   await write(page, '* [] 도서관에 책 반납\no 친구와 저녁')
   await btn(page, '오늘').click()

@@ -1,5 +1,8 @@
 import { VitePWA } from 'vite-plugin-pwa'
 
+// GitHub Pages project path and stable PWA identity on this origin.
+export const appPath = '/worday/'
+
 export function offline() {
   return VitePWA({
     registerType: 'prompt',
@@ -12,7 +15,9 @@ export function offline() {
       theme_color: '#faf7ef',
       background_color: '#faf7ef',
       display: 'standalone',
-      start_url: './',
+      id: appPath,
+      start_url: appPath,
+      scope: appPath,
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

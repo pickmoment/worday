@@ -4,7 +4,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 
 test('오프라인 주역 점괘와 생각을 저장하고 다시 읽는다', async ({ page, context }, info) => {
   await page.setViewportSize({ width: 320, height: 730 })
-  await page.goto('/')
+  await page.goto('./')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -44,7 +44,7 @@ test('오프라인 주역 점괘와 생각을 저장하고 다시 읽는다', as
 })
 
 test('원래 할 일과 초안을 유지하며 여섯 번 동전을 던진다', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('./')
   const draft = page.getByLabel('직접 적기')
   await draft.fill('[] 면접 준비')
   await draft.press('Enter')

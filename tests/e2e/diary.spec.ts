@@ -10,7 +10,7 @@ const saved = (page: Page) => expect(page.locator('.paper-lines')).toHaveAttribu
 
 test('다이어리에서 날짜를 넘기고 각 보기에서 같은 날의 기록을 읽는다', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-29T17:00:00+09:00'))
-  await page.goto('/')
+  await page.goto('./')
   await button(page, '전날').click()
   await writeLine(page, '산책')
   await writeLine(page, '커피')
@@ -53,7 +53,7 @@ test('다이어리에서 날짜를 넘기고 각 보기에서 같은 날의 기�
 })
 
 test('날짜별 초안 분리와 브라우저 뒤로 가기, 한글 조합 중 중복 입력 방지', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const field = page.getByLabel('직접 적기')
   await page.locator('.paper-lines').click()
   await expect(field).toBeFocused()
@@ -74,9 +74,9 @@ test('날짜별 초안 분리와 브라우저 뒤로 가기, 한글 조합 중 �
 })
 
 test('두 창에서 다른 날에 쓴 일기가 서로 보인다', async ({ context, page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const other = await context.newPage()
-  await other.goto('/')
+  await other.goto('./')
   await button(other, '전날').click()
   await Promise.all([writeLine(page, '산책'), writeLine(other, '커피')])
   await Promise.all([saved(page), saved(other)])
@@ -87,7 +87,7 @@ test('두 창에서 다른 날에 쓴 일기가 서로 보인다', async ({ cont
 })
 
 test('Shift+Enter는 저장과 수정 뒤에도 같은 불릿 안에 줄바꿈을 남긴다', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('./')
   const field = page.getByLabel('직접 적기')
   await button(page, '새 줄 기호 변경').click()
   await button(page, '할 일').click()
@@ -127,7 +127,7 @@ test('Shift+Enter는 저장과 수정 뒤에도 같은 불릿 안에 줄바꿈�
 })
 
 test('초안 보존과 단어 편집, 대표 단어 지정, 삭제 취소', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const field = page.getByLabel('직접 적기')
   await field.fill('귤 두 알\n시린 손')
   await saved(page)
@@ -151,7 +151,7 @@ test('초안 보존과 단어 편집, 대표 단어 지정, 삭제 취소', asyn
 })
 
 test('오프라인에서 앱을 다시 열고 처음 방문한 주간과 설정도 쓸 수 있다', async ({ page, context }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -171,7 +171,7 @@ test('오프라인에서 앱을 다시 열고 처음 방문한 주간과 설정�
 })
 
 test('내보낸 파일을 새 브라우저에서 복원한다', async ({ page, browser }) => {
-  await page.goto('/')
+  await page.goto('./')
   await writeLine(page, '음악')
   await saved(page)
   await button(page, '설정').click()
@@ -180,7 +180,7 @@ test('내보낸 파일을 새 브라우저에서 복원한다', async ({ page, b
   const path = await (await exporting).path()
   const other = await browser.newPage({ timezoneId: 'Asia/Seoul' })
   try {
-    await other.goto('/')
+    await other.goto('./')
     await button(other, '설정').click()
     await other.getByLabel('백업 파일 선택').setInputFiles(path)
     await button(other, '복원하기').click()
@@ -193,7 +193,7 @@ test('내보낸 파일을 새 브라우저에서 복원한다', async ({ page, b
 })
 
 test('좁은 화면과 넓은 화면에서 일기와 설정이 화면 폭에 맞는다', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByLabel('직접 적기')).toBeVisible()
   await expect(button(page, '단어')).toHaveCount(0)
   await expect(button(page, '도장')).toHaveCount(0)
@@ -219,7 +219,7 @@ test('Worday 로고와 설치 아이콘은 오프라인에서도 열리고 로�
   page,
   context,
 }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -247,9 +247,25 @@ test('Worday 로고와 설치 아이콘은 오프라인에서도 열리고 로�
         return [image.naturalWidth, image.naturalHeight]
       }),
     )
-    return { name: manifest.short_name, sizes }
+    const registration = await navigator.serviceWorker.ready
+    return {
+      name: manifest.short_name,
+      id: manifest.id,
+      start: manifest.start_url,
+      scope: manifest.scope,
+      workerScope: new URL(registration.scope).pathname,
+      workerScript: new URL(registration.active!.scriptURL).pathname,
+      sizes,
+    }
   })
-  expect(icons.name).toBe('Worday')
+  expect(icons).toMatchObject({
+    name: 'Worday',
+    id: '/worday/',
+    start: '/worday/',
+    scope: '/worday/',
+    workerScope: '/worday/',
+    workerScript: '/worday/sw.js',
+  })
   expect(icons.sizes).toEqual([
     [192, 192],
     [512, 512],

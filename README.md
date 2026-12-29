@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-오프라인과 설치 동작은 프로덕션 빌드에서 확인합니다. 아래 예시는 개발 서버와 다른 포트를 씁니다.
+기본 개발 주소는 `http://localhost:5173/worday/`입니다. 오프라인과 설치 동작은 프로덕션 빌드에서 확인합니다. 아래 예시는 개발 서버와 다른 포트를 씁니다.
 
 ```sh
 npm run build
 npm run preview -- --port 4175 --strictPort
 ```
 
-브라우저에서 [로컬 빌드](http://localhost:4175/)를 엽니다. 기기 저장소는 출처별로 분리됩니다. localhost, 127.0.0.1, 서로 다른 포트 또는 브라우저는 저장된 일기를 공유하지 않습니다. 주소를 바꾸기 전 설정에서 파일로 저장하세요.
+브라우저에서 [로컬 빌드](http://localhost:4175/worday/)를 엽니다. 기기 저장소는 출처별로 분리됩니다. localhost, 127.0.0.1, 서로 다른 포트 또는 브라우저는 저장된 일기를 공유하지 않습니다. 주소를 바꾸기 전 설정에서 파일로 저장하세요.
 
 ## 수첩 펼쳐 보기
 
@@ -90,7 +90,9 @@ npm run preview -- --port 4175 --strictPort
 | `npm run test:e2e` | 기존 dist를 포트 4173에서 실행하고 Chromium으로 확인 |
 | `npm run verify` | 포맷, 단위 테스트, 타입 검사, 빌드, 브라우저 테스트 순서로 실행 |
 
-브라우저 테스트를 처음 실행하기 전에 `npx playwright install chromium`으로 브라우저를 준비하세요. 배포 시 `dist/`의 내용만 정적 호스트의 HTTPS 루트에 게시합니다. `index.html`과 `sw.js`는 재검증하도록 설정하고 해시가 붙은 `assets/` 파일은 장기 캐시할 수 있습니다. `oauth-callback.html`은 원본을 유지하고 캐시하지 않습니다. `file://`에서 직접 열면 PWA 기능을 사용할 수 없습니다.
+브라우저 테스트를 처음 실행하기 전에 `npx playwright install chromium`으로 브라우저를 준비하세요. GitHub Pages 프로젝트 주소 `https://pickmoment.github.io/worday/`를 기준으로 빌드합니다. `dist/`의 내용이 해당 경로에서 제공되도록 게시합니다. PWA의 설치 ID, 시작 주소, 서비스 워커 범위와 Vite 기본 경로는 `build/offline.ts`의 `appPath` 값인 `/worday/`에 맞춥니다. 이미 설치한 뒤 ID를 바꾸면 별도 앱으로 인식될 수 있습니다.
+
+호스트에서 캐시 설정을 지원하면 `index.html`과 `sw.js`는 재검증하도록 설정하고 해시가 붙은 `assets/` 파일은 장기 캐시할 수 있습니다. `oauth-callback.html`은 원본을 유지하고 캐시하지 않습니다. `file://`에서 직접 열면 PWA 기능을 사용할 수 없습니다.
 
 ## 기기 기록과 백업
 
