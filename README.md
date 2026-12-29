@@ -79,6 +79,10 @@ npm run preview -- --port 4175 --strictPort
 
 ## 검사와 배포
 
+[Worday 열기](https://pickmoment.github.io/worday/) · [배포 기록](https://github.com/pickmoment/worday/actions/workflows/pages.yml)
+
+`main`에 푸시하면 GitHub Actions에서 Node.js 24로 의존성을 설치하고 단위 테스트와 빌드를 실행합니다. 성공하면 `dist/`만 GitHub Pages에 게시합니다. 같은 버전을 다시 배포하려면 Actions에서 **Deploy Worday to Pages**를 선택하고 **Run workflow**를 실행합니다.
+
 | 명령 | 용도 |
 | --- | --- |
 | `npm run format` | 소스, 테스트와 빌드 설정 포맷 통일 |
