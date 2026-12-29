@@ -101,16 +101,22 @@
 .cal-words {
   border-top: 1px solid var(--leaf);
   border-bottom: 1px solid var(--rule);
+  padding-block: 6px;
 }
-.cal-words button {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.cal-words [role='button'] {
+  cursor: pointer;
+  padding-block: 3px;
 }
 
-.cal-words button:hover,
+.cal-words [role='button']:hover,
 .cal-words [aria-pressed='true'] {
   background: var(--wash);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cal-words [role='button']:focus-visible {
+  outline: 2px solid var(--accent);
 }
 
 .cal-history h3 {

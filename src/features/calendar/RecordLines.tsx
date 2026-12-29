@@ -1,8 +1,13 @@
-export function RecordLines({ lines }: { lines: string[] }) {
+import { Children, type ReactNode } from 'react'
+
+export function RecordLines({ lines }: { lines: ReactNode[] }) {
   return (
     <span className="cal-records">
-      {lines.map((line, index) => (
-        <span key={index}>{line}</span>
+      {Children.map(lines, (line, index) => (
+        <>
+          {index > 0 && '\u00a0· '}
+          {line}
+        </>
       ))}
     </span>
   )

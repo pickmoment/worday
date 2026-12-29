@@ -122,16 +122,25 @@ function MonthPage(props: CalendarProps) {
                 </button>
               </div>
               {entry && (
-                <div className="cal-records cal-words">
-                  {entry.words.map((word) => {
-                    const active = search === word.text
-                    return (
-                      <button key={word.id} aria-pressed={active} onClick={() => selectWord(word.text)}>
-                        {active && <Check size={15} aria-hidden />}
+                <div className="cal-words">
+                  <RecordLines
+                    lines={entry.words.map((word) => (
+                      <span
+                        key={word.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={search === word.text}
+                        onClick={() => selectWord(word.text)}
+                        onKeyDown={(event) => {
+                          if (event.key !== 'Enter' && event.key !== ' ') return
+                          event.preventDefault()
+                          if (!event.repeat) selectWord(word.text)
+                        }}
+                      >
                         {displayWord(word)}
-                      </button>
-                    )
-                  })}
+                      </span>
+                    ))}
+                  />
                 </div>
               )}
             </div>

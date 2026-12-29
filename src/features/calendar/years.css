@@ -127,8 +127,7 @@
 .year-entry .cal-records {
   --spacing: clamp(32px, 4.4svh, 40px);
   min-height: calc(3 * var(--spacing));
-}
-.year-entry .cal-records:empty {
+  line-height: var(--spacing);
   background: repeating-linear-gradient(
     transparent 0 calc(var(--spacing) - 1px),
     color-mix(in srgb, var(--rule) 54%, transparent) calc(var(--spacing) - 1px) var(--spacing)
