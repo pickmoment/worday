@@ -2,6 +2,54 @@ import { test, expect, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
+test('점치기 전에 오프라인으로 기초를 익히고 합에 따라 풀이를 비교한다', async ({ page, context }, info) => {
+  await page.setViewportSize({ width: 320, height: 730 })
+  await page.goto('./')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await button(page, '새 줄 기호 변경').click()
+  await button(page, '주역에 묻기').click()
+  await expect(button(page, '점치기')).toBeDisabled()
+  await button(page, '주역 기초').click()
+  const guide = page.getByRole('dialog', { name: '주역 기초' })
+  const step = (name: string) => guide.getByRole('button', { name, exact: true }).click()
+  const checkWidth = async () =>
+    expect(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expect(guide).toContainText('고대 중국')
+  await checkWidth()
+  await page.screenshot({ path: info.outputPath('guide.png'), animations: 'disabled' })
+  await step('다음 · 괘 그림')
+  await expect(guide.locator('.guide-trigrams .gua')).toHaveCount(8)
+  await expect(guide.locator('.guide-trigrams .gua span')).toHaveCount(24)
+  await checkWidth()
+  await page.screenshot({ path: info.outputPath('trigrams.png'), animations: 'disabled' })
+  await step('다음 · 동전')
+  await expect(guide.locator('.oracle-pair strong')).toHaveText(['지뢰복', '곤위지'])
+  await checkWidth()
+  await page.screenshot({ path: info.outputPath('lesson.png'), animations: 'disabled' })
+  for (const [sum, names, passage] of [
+    [9, ['지뢰복', '곤위지'], '방향을 잘못 잡았다고'],
+    [8, ['곤위지'], '받아들일 여백'],
+    [7, ['지뢰복'], '작게 다시 시작'],
+    [6, ['곤위지', '지뢰복'], '작은 불편이'],
+  ] as const) {
+    await step(sum + '점')
+    await expect(guide.locator('.oracle-pair strong')).toHaveText([...names])
+    await step('다음 · 풀이 예시')
+    await expect(guide.locator('.oracle-tip')).toContainText(passage)
+    await checkWidth()
+    await step('이전')
+    await expect(guide.getByRole('button', { name: sum + '점' })).toHaveAttribute('aria-pressed', 'true')
+  }
+  await step('풀이 예시')
+  await guide.locator('summary').click()
+  await expect(guide.getByText(/특별한 글/)).toBeVisible()
+  await step('돌아가기')
+  await expect(button(page, '주역 기초')).toBeFocused()
+  await expect(page.getByLabel('주역 질문')).toHaveValue('')
+  await expect(page.locator('.paper-lines .oracle')).toHaveCount(0)
+})
+
 test('오프라인 주역 점괘와 생각을 저장하고 다시 읽는다', async ({ page, context }, info) => {
   await page.setViewportSize({ width: 320, height: 730 })
   await page.goto('./')
@@ -37,6 +85,11 @@ test('오프라인 주역 점괘와 생각을 저장하고 다시 읽는다', as
   await expect(page.locator('.oracle-sheet dl')).toContainText('처음 나온 그림이 본괘')
   expect(await page.getByRole('dialog').evaluate((x) => x.scrollWidth <= x.clientWidth)).toBe(true)
   await page.getByLabel('나의 생각').fill('일단 이력서부터')
+  await button(page, '주역 기초').click()
+  await expect(page.getByRole('dialog', { name: '주역 기초' })).toContainText('두 가지 선')
+  await page.keyboard.press('Escape')
+  await expect(page.getByLabel('나의 생각')).toHaveValue('일단 이력서부터')
+  expect(await guidance.innerText()).toBe(result)
   await button(page, '일기에 남기기').click()
   await expect(draft).toHaveValue('')
   const row = page.locator('.paper-lines .oracle .log-text')
@@ -68,6 +121,13 @@ test('원래 할 일과 초안을 유지하며 여섯 번 동전을 던진다', 
   await button(page, '직접 던지기').click()
   for (let i = 1; i <= 6; i++) {
     await button(page, '동전 던지기 · ' + i + '/6').click()
+    if (i === 2) {
+      await button(page, '주역 기초').click()
+      const guide = page.getByRole('dialog', { name: '주역 기초' })
+      await guide.getByRole('button', { name: '동전', exact: true }).click()
+      await page.screenshot({ path: info.outputPath('guide-wide.png'), animations: 'disabled' })
+      await guide.getByRole('button', { name: '닫기' }).click()
+    }
     await expect(page.locator('.gua span:not(.blank)')).toHaveCount(i)
   }
   await page.screenshot({ path: info.outputPath('coins.png'), animations: 'disabled' })

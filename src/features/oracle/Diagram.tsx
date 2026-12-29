@@ -1,10 +1,12 @@
 import { changing } from './casting'
 export function Diagram({
   lines,
+  rows = 6,
   mark = true,
   animate = false,
 }: {
   lines: number[]
+  rows?: 1 | 3 | 6
   mark?: boolean
   animate?: boolean
 }) {
@@ -13,11 +15,11 @@ export function Diagram({
       className="gua"
       role="img"
       aria-label={
-        '아래부터 ' +
+        (rows === 1 ? '' : '아래부터 ') +
         lines.map((n) => (n % 2 ? '양' : '음') + (mark && changing(n) ? ' 변효' : '')).join(', ')
       }
     >
-      {Array.from({ length: 6 }, (_, i) => {
+      {Array.from({ length: rows }, (_, i) => {
         const value = lines[i]
         return (
           <span

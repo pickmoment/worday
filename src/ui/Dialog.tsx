@@ -3,10 +3,12 @@ import { X } from 'lucide-react'
 
 export function Dialog({
   title,
+  action,
   close,
   children,
 }: {
   title: string
+  action?: ReactNode
   close: () => void
   children: ReactNode
 }) {
@@ -30,6 +32,7 @@ export function Dialog({
       <div className="dialog-inner">
         <header>
           <h2 id={label}>{title}</h2>
+          {action}
           <button aria-label="닫기" className="icon-button" onClick={close}>
             <X size={21} />
           </button>

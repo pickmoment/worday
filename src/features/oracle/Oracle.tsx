@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BookOpen } from 'lucide-react'
 import { Dialog } from '../../ui/Dialog'
 import { normalizeWord } from '../../domain/diary'
 import { TEXT_LIMIT } from '../../domain/limits'
@@ -8,12 +9,51 @@ import { Diagram } from './Diagram'
 import './oracle.css'
 
 const ReadingView = lazy(() => import('./ReadingView'))
+const OracleGuide = lazy(() => import('./OracleGuide'))
 
 export type Props = Pick<ViewProps, 'date' | 'data'> & {
   source?: Word
   draft: string
   close: () => void
   update: (change: Change, draft?: { date: string; text: string }) => void
+}
+
+function OracleDialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const [studying, setStudying] = useState(false)
+  const guideButton = useRef<HTMLButtonElement>(null)
+  function back() {
+    setStudying(false)
+    // The first dialog is inert until the guide has closed.
+    requestAnimationFrame(() => guideButton.current?.focus({ preventScroll: true }))
+  }
+  return (
+    <>
+      <Dialog
+        title={title}
+        close={close}
+        action={
+          <button
+            ref={guideButton}
+            className="oracle-guide-link"
+            aria-haspopup="dialog"
+            onClick={() => setStudying(true)}
+          >
+            <BookOpen size={16} aria-hidden />
+            주역 기초
+          </button>
+        }
+      >
+        {children}
+      </Dialog>
+      {studying && (
+        <Dialog title="주역 기초" close={back}>
+          <Suspense fallback={<p role="status">설명을 열고 있어요…</p>}>
+            <OracleGuide close={back} />
+          </Suspense>
+        </Dialog>
+      )}
+    </>
+  )
 }
 
 function useChime() {
@@ -80,7 +120,7 @@ export default function Oracle(props: Props) {
 
   const last = rounds.at(-1)
   return (
-    <Dialog title={reading ? '주역 점괘' : '주역에 묻기'} close={close}>
+    <OracleDialog title={reading ? '주역 점괘' : '주역에 묻기'} close={close}>
       <div className="oracle-sheet">
         {reading ? (
           <Suspense fallback={<p role="status">점괘를 읽고 있어요…</p>}>
@@ -171,6 +211,6 @@ export default function Oracle(props: Props) {
           </>
         )}
       </div>
-    </Dialog>
+    </OracleDialog>
   )
 }
