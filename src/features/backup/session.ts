@@ -1,4 +1,5 @@
 import { providers, type Cloud, type Provider } from './cloud'
+import { setBrowserClientId } from './clientIds'
 import { clearSyncCheckpoints } from './sync'
 
 export interface LastBackup {
@@ -62,5 +63,12 @@ export function clearBackupSession() {
     localStorage.removeItem(storageKey)
   } catch {
     /* Storage is optional. */
+  }
+  for (const provider of ['google', 'dropbox'] as const) {
+    try {
+      setBrowserClientId(provider)
+    } catch {
+      /* Storage is optional. */
+    }
   }
 }

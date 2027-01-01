@@ -1,18 +1,18 @@
 # Worday 동기화, 백업과 복원
 
-기기 저장과 JSON 파일 저장은 외부 계정 없이 사용할 수 있습니다. 배포자가 Google Drive와 Dropbox를 등록하면 **설정 → 백업과 복원**에서 원하는 서비스를 연결할 수 있습니다. **지금 동기화**나 **지금 백업**을 실행하면 해당 서비스로 암호화한 기록을 전송합니다.
+기기 저장과 JSON 파일 저장은 외부 계정 없이 사용할 수 있습니다. **설정 → 백업과 복원**에서 원하는 서비스를 선택하고 공개 App key 또는 Client ID를 입력해 **이 브라우저에 저장**을 누릅니다. 저장한 값은 다음 연결에 사용하고 **연결 정보 변경**에서 수정하거나 지울 수 있습니다. **지금 동기화**나 **지금 백업**을 실행하면 연결한 서비스로 암호화한 기록을 전송합니다.
 
 ## 여러 기기에서 동기화
 
-1. 첫 기기에서 **지금 동기화**를 누르고 동기화 암호를 정한 뒤 **암호화해 동기화**를 실행합니다. 다른 기기에서도 같은 서비스 계정과 같은 암호를 사용합니다.
+1. 첫 기기에서 **지금 동기화**를 누르고 동기화 암호를 정한 뒤 **암호화해 동기화**를 실행합니다. 다른 기기에서도 같은 앱 식별자, 서비스 계정, 동기화 암호를 사용합니다.
 2. 기록과 삭제 내역을 반영하고 싶을 때 각 기기에서 **지금 동기화**를 누릅니다. 페이지를 새로 열거나 액세스 권한이 만료되면 다시 연결하고 암호를 입력합니다.
 3. 공통 기록을 기준으로 변경과 삭제를 반영합니다. 같은 기록을 서로 다르게 변경했거나 목표와 실천 연결처럼 함께 저장해야 하는 내용이 충돌하면 설정에서 양쪽을 확인하고 선택합니다.
 
 한 기기에서 한 번에 서비스 하나를 연결합니다. 서비스별 동기화 기록은 해당 계정에 저장됩니다. 동기화를 실행하면 앱은 새로 전송할 기록을 암호화된 버전 파일로 저장하고 파일 간 관계로 삭제와 동시 편집을 추적합니다. 동기화를 계속 사용하는 동안 서비스의 `worday-sync-` 파일은 함께 보관해 주세요. 충돌을 해결하면서 이 기기의 내용을 바꾸는 경우 기존 기기 기록은 동기화 암호를 사용한 수동 백업으로 먼저 저장됩니다. 일반 백업 목록에서 해당 시점의 사본을 복원할 수 있습니다.
 
-## 배포 설정
+## 앱 등록과 배포 기본값
 
-GitHub Pages에서 동기화와 클라우드 백업을 사용하려면 저장소의 **Settings → Secrets and variables → Actions → Variables**에 아래 두 공개 식별자 중 사용할 항목을 등록한 후 배포 워크플로를 다시 실행합니다. 로컬 개발에서는 다음 순서로 설정합니다.
+아래 서비스별 절차로 앱을 등록하고, 발급된 공개 식별자를 Worday 설정에 직접 입력합니다. 모든 사용자에게 기본값을 제공하려면 GitHub 저장소의 **Settings → Secrets and variables → Actions → Variables**에 아래 변수를 등록하고 배포 워크플로를 다시 실행합니다. 브라우저에서 별도로 저장한 값이 배포 기본값보다 우선합니다. 로컬 개발용 기본값은 다음 순서로 설정합니다.
 
 1. 프로젝트 루트에서 `.env.example`을 `.env.local`로 복사합니다.
 2. 아래에서 발급받은 공개 식별자를 입력합니다. 사용하지 않는 서비스의 값은 비워 둡니다.
@@ -30,7 +30,7 @@ Vite의 `VITE_` 값은 브라우저에서 볼 수 있습니다. 클라이언트 
 1. [Google Cloud 콘솔](https://console.cloud.google.com/)에서 프로젝트를 만들고 Google Drive API를 활성화합니다.
 2. Google Auth Platform에서 앱 이름, 지원 연락처, 대상 사용자 등을 설정합니다. 테스트 상태에서는 테스트 계정을 추가합니다. 데이터 액세스 범위는 `https://www.googleapis.com/auth/drive.file` 하나를 요청합니다.
 3. 웹 애플리케이션용 OAuth 클라이언트를 만들고 승인된 JavaScript 출처에 `https://pickmoment.github.io`처럼 **경로를 제외한 출처**를 등록합니다. 개발 환경도 사용하면 개발 출처를 별도로 추가합니다.
-4. 클라이언트 ID를 `VITE_GOOGLE_CLIENT_ID`에 넣습니다. [Google Identity Services 토큰 모델](https://developers.google.com/identity/oauth2/web/guides/use-token-model)의 팝업을 사용합니다. 사용자가 Google Drive를 선택할 때만 Google 스크립트를 불러옵니다.
+4. 공개 클라이언트 ID를 Worday의 **Google Drive → Client ID**에 입력합니다. 배포 기본값으로도 제공하려면 `VITE_GOOGLE_CLIENT_ID`에 등록합니다. Worday는 [Google Identity Services 토큰 모델](https://developers.google.com/identity/oauth2/web/guides/use-token-model)의 팝업을 사용합니다.
 
 연결하면 [drive.file](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) 범위에서 Worday 백업 목록을 조회합니다. 첫 업로드 때 필요한 경우에만 `Worday` 폴더를 만듭니다. 앱 등록을 바꾸면 과거에 만든 파일을 새 앱에서 찾지 못할 수 있습니다.
 
@@ -39,7 +39,7 @@ Vite의 `VITE_` 값은 브라우저에서 볼 수 있습니다. 클라이언트 
 1. [Dropbox App Console](https://www.dropbox.com/developers/apps)에서 Scoped access와 **App folder**를 선택해 앱을 만듭니다. 앱 폴더 제한은 콘솔에서 지정해야 합니다.
 2. Permissions에서 `files.metadata.read`, `files.content.read`, `files.content.write`를 활성화하고 저장합니다.
 3. Settings의 Redirect URIs에 전체 콜백 주소를 등록합니다. GitHub Pages 배포 주소는 `https://pickmoment.github.io/worday/oauth-callback.html`입니다. 기본 개발 주소는 `http://localhost:5173/worday/oauth-callback.html`입니다.
-4. App key를 `VITE_DROPBOX_APP_KEY`에 넣습니다. [Authorization Code + PKCE](https://developers.dropbox.com/oauth-guide) 방식으로 단기 액세스 토큰만 발급받습니다.
+4. 공개 App key를 Worday의 **Dropbox → App key**에 입력합니다. 배포 기본값으로도 제공하려면 `VITE_DROPBOX_APP_KEY`에 등록합니다. Worday는 [Authorization Code + PKCE](https://developers.dropbox.com/oauth-guide) 방식으로 단기 액세스 토큰을 발급받습니다.
 
 정적 호스트에서 `oauth-callback.html` 요청이 SPA의 index.html로 바뀌지 않도록 합니다. 콜백의 인라인 스크립트가 실행되고 팝업이 원래 창에 응답할 수 있어야 합니다. 보안 헤더를 따로 설정한다면 팝업 연결을 유지하는 `Cross-Origin-Opener-Policy: same-origin-allow-popups`를 검토하세요. 인증 코드가 포함된 콜백 쿼리를 로그에 남기지 않도록 설정하고 콜백 응답은 `Cache-Control: no-store`로 제공합니다.
 

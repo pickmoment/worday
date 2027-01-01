@@ -25,7 +25,7 @@ function authorizationCode(popup: Window, url: string, state: string) {
 export async function connectDropbox(clientId: string): Promise<Cloud> {
   const popup = window.open('about:blank', '_blank', 'popup,width=560,height=680')
   if (!popup) throw new Error('브라우저에서 팝업을 허용해 주세요.')
-  const redirect = new URL(import.meta.env.BASE_URL + 'oauth-callback.html', location.href).href
+  const redirect = dropboxCallbackUrl()
   const state = base64Url(crypto.getRandomValues(new Uint8Array(32)))
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(64)))
   const params = new URLSearchParams({
@@ -54,6 +54,10 @@ export async function connectDropbox(clientId: string): Promise<Cloud> {
   const auth = await response.json()
   if (!response.ok || !auth.access_token) throw new Error('Dropbox에 다시 연결해 주세요.')
   return dropbox(auth.access_token, Number(auth.expires_in))
+}
+
+export function dropboxCallbackUrl() {
+  return new URL(import.meta.env.BASE_URL + 'oauth-callback.html', location.href).href
 }
 
 type DropboxItem = { '.tag': string; id: string; name: string }

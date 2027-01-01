@@ -14,6 +14,10 @@ function getAuth() {
   return (window as Window & { google?: { accounts: { oauth2: GoogleAuth } } }).google?.accounts.oauth2
 }
 
+export function googleAuthReady() {
+  return Boolean(getAuth())
+}
+
 // Load only after the user explicitly selects Google. The next tap opens the popup.
 export function loadGoogle() {
   if (getAuth()) return Promise.resolve()

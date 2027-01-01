@@ -10,17 +10,13 @@ import {
   type Provider,
 } from './cloud'
 import { decryptBackup, digest, encryptBackup, webCrypto } from './crypto'
-import { connectDropbox } from './dropbox'
-import { connectGoogle, loadGoogle } from './google'
+import { browserClientId, clientIdLabels, defaultClientIds, setBrowserClientId } from './clientIds'
+import { connectDropbox, dropboxCallbackUrl } from './dropbox'
+import { connectGoogle, googleAuthReady, loadGoogle } from './google'
 import { getCloud, lastBackup, recordBackup, setCloud } from './session'
 import { readBackup, serializeDiary } from './restore'
 import SyncControls from './SyncControls'
 import { useCloudConnection, type CloudSync } from './useCloudSync'
-
-const clientIds: Record<Provider, string> = {
-  google: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-  dropbox: import.meta.env.VITE_DROPBOX_APP_KEY,
-}
 
 function formatTime(time: number) {
   return new Date(time).toLocaleString('ko-KR', {
@@ -91,12 +87,15 @@ interface Props {
 export default function CloudPanel({ data, review, sync }: Props) {
   const cloud = useCloudConnection()
   const [selected, setSelected] = useState<Provider>()
+  const [savedId, setSavedId] = useState<string>()
+  const [editing, setEditing] = useState(false)
   const [files, setFiles] = useState<BackupFile[]>()
   const [action, setAction] = useState<BackupFile | 'upload'>()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const open = useRef(true)
+  const clientId = selected && (savedId || defaultClientIds[selected])
   useEffect(() => {
     open.current = true
     return () => {
@@ -109,6 +108,7 @@ export default function CloudPanel({ data, review, sync }: Props) {
     if (!next) sync.stop()
     setCloud(next)
     setSelected(undefined)
+    setEditing(false)
     setFiles(undefined)
     setAction(undefined)
     setMessage('')
@@ -161,17 +161,43 @@ export default function CloudPanel({ data, review, sync }: Props) {
   }, [cloud, refresh])
 
   function choose(provider: Provider) {
+    const saved = browserClientId(provider)
+    setSavedId(saved)
+    setSelected(provider)
+    setEditing(false)
+    setMessage('')
+    if (provider === 'google' && navigator.onLine && (saved || defaultClientIds.google)) {
+      void run(loadGoogle)
+    }
+  }
+
+  function saveClientId(provider: Provider, value?: string) {
     void run(async () => {
-      setSelected(undefined)
-      if (!clientIds[provider]) {
-        throw new Error(
-          providers[provider] + '는 이 버전에서 연결 설정이 필요해요. 위의 파일 저장을 이용해 주세요.',
-        )
+      const saved = setBrowserClientId(provider, value)
+      setSavedId(saved)
+      setEditing(false)
+      if (provider === 'google' && navigator.onLine && (saved || defaultClientIds.google)) {
+        await loadGoogle()
+      }
+      setMessage(saved ? '이 브라우저에 연결 정보를 저장했어요.' : '이 브라우저의 연결 정보를 지웠어요.')
+    })
+  }
+
+  function authorize(provider: Provider) {
+    void run(async () => {
+      const id = browserClientId(provider) || defaultClientIds[provider]
+      if (!id) {
+        choose(provider)
+        return
       }
       webCrypto()
       if (!navigator.onLine) throw new Error('인터넷 연결을 확인해 주세요.')
-      if (provider === 'google') await loadGoogle()
-      setSelected(provider)
+      if (provider === 'google' && !googleAuthReady()) {
+        await loadGoogle()
+        setMessage('Google Drive 연결하기를 눌러 주세요.')
+        return
+      }
+      connect(await (provider === 'google' ? connectGoogle(id) : connectDropbox(id)))
     })
   }
 
@@ -217,29 +243,102 @@ export default function CloudPanel({ data, review, sync }: Props) {
               </button>
             ))}
           </div>
-          {selected && (
+          {selected && (!clientId || editing) && (
+            <form
+              key={selected}
+              className="wb-box"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const form = new FormData(event.currentTarget)
+                saveClientId(selected, String(form.get('clientId')))
+              }}
+            >
+              <p>
+                {selected === 'dropbox' ? (
+                  <>
+                    <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noreferrer">
+                      Dropbox App Console
+                    </a>
+                    의 App folder 앱에서 공개 App key를 복사해 주세요.
+                  </>
+                ) : (
+                  <>
+                    <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">
+                      Google Cloud 콘솔
+                    </a>
+                    의 웹 애플리케이션에서 공개 Client ID를 복사해 주세요.
+                  </>
+                )}
+              </p>
+              <p>
+                {selected === 'dropbox' ? 'Dropbox 리디렉션 URL' : 'Google 승인된 JavaScript 출처'}{' '}
+                <code>{selected === 'dropbox' ? dropboxCallbackUrl() : location.origin}</code>
+              </p>
+              <label>
+                {clientIdLabels[selected]}
+                <input
+                  type="text"
+                  name="clientId"
+                  defaultValue={savedId}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={256}
+                  required
+                  disabled={busy}
+                />
+              </label>
+              <div className="wb-actions">
+                <button type="submit" disabled={busy} className="wb-primary">
+                  이 브라우저에 저장
+                </button>
+                {clientId && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setEditing(false)
+                      setMessage('')
+                    }}
+                  >
+                    취소
+                  </button>
+                )}
+                {savedId && (
+                  <button type="button" disabled={busy} onClick={() => saveClientId(selected)}>
+                    {defaultClientIds[selected] ? '배포 기본값 사용' : '저장한 연결 정보 지우기'}
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+          {selected && clientId && !editing && (
             <div className="wb-box">
               <p>
                 {selected === 'google'
                   ? 'Worday가 만든 Drive 파일만 열고 저장해요.'
                   : 'Dropbox의 앱 전용 폴더만 사용해요.'}
               </p>
-              <button
-                type="button"
-                disabled={busy}
-                className="wb-primary"
-                onClick={() =>
-                  run(async () =>
-                    connect(
-                      await (selected === 'google'
-                        ? connectGoogle(clientIds.google)
-                        : connectDropbox(clientIds.dropbox)),
-                    ),
-                  )
-                }
-              >
-                {providers[selected]} 연결하기
-              </button>
+              <div className="wb-actions">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="wb-primary"
+                  onClick={() => authorize(selected)}
+                >
+                  {providers[selected]} 연결하기
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEditing(true)
+                    setMessage('')
+                  }}
+                >
+                  연결 정보 변경
+                </button>
+              </div>
             </div>
           )}
         </>

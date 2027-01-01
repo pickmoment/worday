@@ -81,7 +81,8 @@
   cursor: default;
 }
 
-.wb input[type='password'] {
+.wb input[type='password'],
+.wb input[name='clientId'] {
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);

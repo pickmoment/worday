@@ -151,7 +151,7 @@ Google Drive와 Dropbox 연결에는 수동 동기화와 백업·복원을 포�
 | Google Drive | [Google Identity Services 토큰 모델](https://developers.google.com/identity/oauth2/web/guides/use-token-model)로 사용자 동작 시 권한을 요청한다. [drive.file](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) 범위로 앱이 만든 Worday 폴더와 백업 파일을 다룬다. 사용자가 드라이브에서도 파일을 확인할 수 있다. 토큰 만료 시 ‘다시 연결’을 제공한다. |
 | Dropbox | [Dropbox OAuth 가이드](https://docs.dropboxapi.com/dropbox-api/docs/oauth)에 따라 Authorization Code + PKCE와 App Folder를 사용한다. 전용 폴더에서 백업 목록 조회, 읽기, 쓰기에 필요한 권한만 요청한다. |
 
-배포 전에 두 서비스의 개발자 콘솔에 앱을 등록하고 실제 HTTPS 출처와 필요한 리디렉션 주소를 설정한다. 브라우저 번들에 클라이언트 비밀키를 넣지 않는다. 단기 액세스 토큰은 메모리에서만 사용하고, 인증·파일 API 응답은 서비스 워커 캐시에서 제외한다. 기기 저장과 클라우드 백업 결과를 따로 관리한다.
+두 서비스의 개발자 콘솔에 앱을 등록하고 실제 HTTPS 출처와 필요한 리디렉션 주소를 설정한다. 공개 앱 식별자는 사용자가 브라우저에 저장하거나 배포 기본값으로 제공할 수 있다. 단기 액세스 토큰은 메모리에서만 사용하고, 인증·파일 API 응답은 서비스 워커 캐시에서 제외한다. 기기 저장과 클라우드 백업 결과를 따로 관리한다.
 
 ## 7. 출시 전에 확인할 것
 
