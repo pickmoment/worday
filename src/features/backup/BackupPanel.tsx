@@ -4,6 +4,7 @@ import type { DiaryData } from '../../domain/types'
 import CloudPanel from './CloudPanel'
 import RestoreReview from './RestoreReview'
 import { readBackup, serializeDiary } from './restore'
+import type { CloudSync } from './useCloudSync'
 import './backup.css'
 
 export { clearBackupSession } from './session'
@@ -22,9 +23,10 @@ function saveFile(data: DiaryData) {
 interface Props {
   data: DiaryData
   restore: (data: DiaryData, expected?: DiaryData) => Promise<void>
+  sync: CloudSync
 }
 
-export default function BackupPanel({ data, restore }: Props) {
+export default function BackupPanel({ data, restore, sync }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<{ local: DiaryData; backup: DiaryData }>()
   const [message, setMessage] = useState('')
@@ -118,7 +120,7 @@ export default function BackupPanel({ data, restore }: Props) {
         </>
       )}
       {message && <p role="status">{message}</p>}
-      {!preview && <CloudPanel data={data} review={review} />}
+      {!preview && <CloudPanel data={data} review={review} sync={sync} />}
     </section>
   )
 }

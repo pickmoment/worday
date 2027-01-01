@@ -9,6 +9,7 @@ import { displayWord, draftText } from '../domain/bullets'
 import { Dialog } from '../ui/Dialog'
 import { Period, TopBar } from './TopBar'
 import { useNavigation } from './useNavigation'
+import { useCloudSync } from '../features/backup/useCloudSync'
 
 const YearsView = lazy(() => import('../features/calendar/YearsView'))
 const FutureLog = lazy(() => import('../features/calendar/FutureLog'))
@@ -28,6 +29,7 @@ function releasePointerFocus(event: MouseEvent) {
 export function App() {
   const nav = useNavigation()
   const store = useDiary()
+  const sync = useCloudSync(store)
   const [revision, resetEditor] = useState(0)
   const [panel, open] = useState('')
   const [destination, jump] = useState<{ day: string; id: string; keyboard: boolean }>()
@@ -217,6 +219,12 @@ export function App() {
           새 버전이 준비됐어요.<button onClick={() => updateServiceWorker(true)}>업데이트</button>
         </aside>
       )}
+      {(sync.conflict || sync.reconnect) && panel !== 'settings' && (
+        <aside className="notice">
+          {sync.reconnect ? '동기화를 계속하려면 다시 연결해 주세요.' : '동기화할 기록을 선택해 주세요.'}
+          <button onClick={() => open('settings')}>설정 열기</button>
+        </aside>
+      )}
       {panel && (
         <Dialog
           title={
@@ -247,11 +255,13 @@ export function App() {
               <Settings
                 data={data}
                 update={update}
+                sync={sync}
                 restore={async (data, expected) => {
                   await store.restore(data, expected)
                   resetEditor((n) => n + 1)
                 }}
                 clear={async () => {
+                  sync.stopForLocalClear()
                   await store.clear()
                   resetEditor((n) => n + 1)
                 }}

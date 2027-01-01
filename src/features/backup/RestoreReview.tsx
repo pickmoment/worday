@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { displayWord } from '../../domain/bullets'
 import type { DiaryData, Entry, Goal, MonthBook, Word } from '../../domain/types'
 import { bookKey, compareDiaries, planRestore, type PlanLocation } from './restore'
+import type { SyncRow } from './syncMerge'
 
 function wordText(word: Word) {
   const details = [
@@ -66,6 +67,14 @@ function settingsText(settings: DiaryData['settings']) {
   const theme = { system: '기기 테마', dark: '어둡게', light: '밝게' }
   const sound = { off: '무음', pencil: '연필', fountain: '만년필' }
   return theme[settings.theme] + ' · ' + sound[settings.writingSound ?? 'pencil']
+}
+
+export function recordText(row?: SyncRow) {
+  if (!row) return '기록 없음'
+  if ('words' in row) return entryText(row)
+  if ('plans' in row) return bookText(row)
+  if ('title' in row) return goalText(row)
+  return settingsText(row)
 }
 
 interface Props {

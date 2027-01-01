@@ -14,10 +14,12 @@ import {
 import { useWritingSound } from '../../ui/useWritingSound'
 import type { DiaryData, ViewProps } from '../../domain/types'
 import BackupPanel, { clearBackupSession } from '../backup/BackupPanel'
+import type { CloudSync } from '../backup/useCloudSync'
 import './settings.css'
 
 interface Props extends Pick<ViewProps, 'data' | 'update'> {
   restore: (data: DiaryData, expected?: DiaryData) => Promise<void>
+  sync: CloudSync
   clear: () => Promise<void>
   close: () => void
 }
@@ -34,7 +36,7 @@ const themes = [
   ['dark', '어둡게', Moon],
 ] as const
 
-export default function Settings({ data, update, restore, clear, close }: Props) {
+export default function Settings({ data, update, restore, sync, clear, close }: Props) {
   const [deleting, setDeleting] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -142,7 +144,7 @@ export default function Settings({ data, update, restore, clear, close }: Props)
           ))}
         </div>
       </section>
-      <BackupPanel data={data} restore={restore} />
+      <BackupPanel data={data} restore={restore} sync={sync} />
       <details className="wd-install">
         <summary>
           <Smartphone size={18} aria-hidden /> 설치와 오프라인 사용

@@ -1,4 +1,4 @@
-import { authorizedRequest, backupFiles, type Cloud } from './cloud'
+import { authorizedRequest, backupFiles, syncFiles, type Cloud } from './cloud'
 import { base64Url, digest } from './crypto'
 
 function authorizationCode(popup: Window, url: string, state: string) {
@@ -61,24 +61,30 @@ type DropboxItem = { '.tag': string; id: string; name: string }
 export function dropbox(token: string, seconds: number): Cloud {
   const request = authorizedRequest(token, seconds)
   const content = 'https://content.dropboxapi.com/2/files/'
+  async function listFiles() {
+    let cursor: string | undefined
+    const items: DropboxItem[] = []
+    do {
+      const url = 'https://api.dropboxapi.com/2/files/list_folder' + (cursor ? '/continue' : '')
+      const page = await (
+        await request(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cursor ? { cursor } : { path: '' }),
+        })
+      ).json()
+      items.push(...page.entries)
+      cursor = page.has_more ? page.cursor : undefined
+    } while (cursor)
+    return items.filter((item) => item['.tag'] === 'file')
+  }
   return {
     provider: 'dropbox',
     async list() {
-      let cursor: string | undefined
-      const items: DropboxItem[] = []
-      do {
-        const url = 'https://api.dropboxapi.com/2/files/list_folder' + (cursor ? '/continue' : '')
-        const page = await (
-          await request(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(cursor ? { cursor } : { path: '' }),
-          })
-        ).json()
-        items.push(...page.entries)
-        cursor = page.has_more ? page.cursor : undefined
-      } while (cursor)
-      return backupFiles(items.filter((item) => item['.tag'] === 'file'))
+      return backupFiles(await listFiles())
+    },
+    async listSync() {
+      return syncFiles(await listFiles())
     },
     async download(id) {
       return (
@@ -97,8 +103,10 @@ export function dropbox(token: string, seconds: number): Cloud {
           'Dropbox-API-Arg': JSON.stringify({ path: '/' + name, mode: 'add', strict_conflict: true }),
         },
       })
-      if (!(await result.json()).id)
+      const { id } = await result.json()
+      if (typeof id !== 'string' || !id)
         throw new Error('백업 성공 여부를 확인할 수 없어요. 목록을 새로고침해 주세요.')
+      return id
     },
   }
 }

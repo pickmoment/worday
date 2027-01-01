@@ -6,11 +6,30 @@ export interface BackupFile {
   time: number
 }
 
+export interface SyncFile {
+  id: string
+  name: string
+  revision: string
+  parents: string[]
+}
+
 export interface Cloud {
   provider: Provider
   list(): Promise<BackupFile[]>
+  listSync(): Promise<SyncFile[]>
   download(id: string): Promise<string>
-  upload(name: string, encrypted: string): Promise<void>
+  upload(name: string, encrypted: string): Promise<string>
+}
+
+const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+const syncFilename = new RegExp(`^worday-sync-(${uuid})((?:\\.${uuid}){0,2})\\.json$`)
+
+export function syncFiles(files: { id: string; name: string }[]): SyncFile[] {
+  return files.flatMap(({ id, name }) => {
+    const match = syncFilename.exec(name)
+    if (!match) return []
+    return [{ id, name, revision: match[1], parents: match[2].split('.').slice(1) }]
+  })
 }
 
 export function backupName(date = new Date()) {

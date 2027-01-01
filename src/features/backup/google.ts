@@ -1,4 +1,4 @@
-import { authorizedRequest, backupFiles, type Cloud } from './cloud'
+import { authorizedRequest, backupFiles, syncFiles, type Cloud } from './cloud'
 
 type GoogleAuth = {
   initTokenClient(options: {
@@ -91,6 +91,9 @@ export function googleDrive(token: string, seconds: number): Cloud {
     async list() {
       return backupFiles(await listFiles("name contains 'worday-' and mimeType = 'application/json'"))
     },
+    async listSync() {
+      return syncFiles(await listFiles("name contains 'worday-sync-' and mimeType = 'application/json'"))
+    },
     async download(id) {
       return (await request(endpoint + '/' + encodeURIComponent(id) + '?alt=media')).text()
     },
@@ -107,8 +110,10 @@ export function googleDrive(token: string, seconds: number): Cloud {
           body,
         },
       )
-      if (!(await result.json()).id)
+      const { id } = await result.json()
+      if (typeof id !== 'string' || !id)
         throw new Error('백업 성공 여부를 확인할 수 없어요. 목록을 새로고침해 주세요.')
+      return id
     },
   }
 }

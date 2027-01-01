@@ -1,6 +1,7 @@
 .wb,
 .wb .wb-cloud,
-.wb .wb-box {
+.wb .wb-box,
+.wb .wb-sync-form {
   display: grid;
   min-width: 0;
   gap: 10px;

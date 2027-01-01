@@ -14,6 +14,8 @@ import { connectDropbox } from './dropbox'
 import { connectGoogle, loadGoogle } from './google'
 import { getCloud, lastBackup, recordBackup, setCloud } from './session'
 import { readBackup, serializeDiary } from './restore'
+import SyncControls from './SyncControls'
+import { useCloudConnection, type CloudSync } from './useCloudSync'
 
 const clientIds: Record<Provider, string> = {
   google: import.meta.env.VITE_GOOGLE_CLIENT_ID,
@@ -83,10 +85,11 @@ const Summary = memo(function Summary({ data }: { data: DiaryData }) {
 interface Props {
   data: DiaryData
   review: (backup: DiaryData) => void
+  sync: CloudSync
 }
 
-export default function CloudPanel({ data, review }: Props) {
-  const [cloud, setConnection] = useState(getCloud)
+export default function CloudPanel({ data, review, sync }: Props) {
+  const cloud = useCloudConnection()
   const [selected, setSelected] = useState<Provider>()
   const [files, setFiles] = useState<BackupFile[]>()
   const [action, setAction] = useState<BackupFile | 'upload'>()
@@ -103,8 +106,8 @@ export default function CloudPanel({ data, review }: Props) {
 
   function connect(next?: Cloud) {
     if (!open.current) return
+    if (!next) sync.stop()
     setCloud(next)
-    setConnection(next)
     setSelected(undefined)
     setFiles(undefined)
     setAction(undefined)
@@ -133,7 +136,12 @@ export default function CloudPanel({ data, review }: Props) {
   }
 
   useEffect(() => {
-    if (!cloud) return
+    setFiles(undefined)
+    setAction(undefined)
+    if (!cloud) {
+      setBusy(false)
+      return
+    }
     let active = true
     setBusy(true)
     cloud
@@ -190,11 +198,12 @@ export default function CloudPanel({ data, review }: Props) {
 
   return (
     <div className="wb-cloud">
-      <strong>클라우드 백업</strong>
+      <strong>클라우드 동기화와 백업</strong>
       <BackupStatus data={data} />
       {!cloud && (
         <>
-          <p>한 곳만 연결할 수 있어요. 직접 백업을 누를 때만 암호화한 일기를 보내요.</p>
+          <p>서비스를 연결한 뒤 원하는 때에 기록을 동기화하거나 암호화 백업을 저장할 수 있어요.</p>
+          {sync.message && <p role="status">{sync.message}</p>}
           <div className="wb-actions">
             {(['google', 'dropbox'] as const).map((provider) => (
               <button
@@ -238,6 +247,8 @@ export default function CloudPanel({ data, review }: Props) {
       {cloud && !action && (
         <>
           <p>{providers[cloud.provider]} 연결됨</p>
+          <SyncControls key={cloud.provider} cloud={cloud} sync={sync} />
+          <strong>수동 백업</strong>
           {files &&
             (files.length ? (
               <div className="wb-list">

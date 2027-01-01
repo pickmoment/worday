@@ -46,6 +46,9 @@ interface DiaryState extends DiaryContents {
   retry: (overwrite?: boolean) => void
   discardPending: () => void
   restore: (replacement: DiaryData | Change, expected?: DiaryData) => Promise<void>
+  currentSyncData: () => DiaryData | undefined
+  readSyncData: () => Promise<DiaryData | undefined>
+  applySyncData: (next: DiaryData, expected: DiaryData) => Promise<void>
   clear: () => Promise<void>
 }
 
@@ -91,6 +94,9 @@ export class DiaryStore {
       retry: this.retry,
       discardPending: this.discardPending,
       restore: this.restore,
+      currentSyncData: this.currentSyncData,
+      readSyncData: this.readSyncData,
+      applySyncData: this.applySyncData,
       clear: this.clear,
     }
   }
@@ -262,6 +268,7 @@ export class DiaryStore {
   private async writeExclusively(
     change: (before: DiaryContents) => DiaryContents,
     expected?: DiaryData,
+    resetHistory = true,
   ): Promise<void> {
     await this.processing
     if (this.exclusive || !this.persisted || this.paused || this.pending.length > 0) {
@@ -277,7 +284,7 @@ export class DiaryStore {
     try {
       const snapshot = await this.repository.commit(before, before, after, {
         requireCurrent: true,
-        resetHistory: true,
+        resetHistory,
       })
       this.persisted = snapshot
       if (this.pending.length === 0)
@@ -305,6 +312,23 @@ export class DiaryStore {
       }),
       expected,
     )
+
+  private currentSyncData = () =>
+    this.state.ready && !this.state.saving && !this.state.error ? this.state.data : undefined
+
+  private readSyncData = async () => {
+    const local = this.currentSyncData()
+    if (!local) return
+    const snapshot = await this.repository.load()
+    if (snapshot.revision !== this.persisted?.revision) {
+      await this.refresh()
+      return
+    }
+    if (local === this.currentSyncData()) return local
+  }
+
+  private applySyncData = (data: DiaryData, expected: DiaryData) =>
+    this.writeExclusively((before) => ({ data: validateDiary(data), drafts: before.drafts }), expected, false)
 
   private clear = (): Promise<void> => this.writeExclusively(() => ({ data: emptyDiary(), drafts: {} }))
 }

@@ -3,7 +3,7 @@ import { setBullet } from '../../domain/bullets'
 import { addWords, emptyDiary, recordPractice, setGoal, setRepresentative } from '../../domain/diary'
 import { addHabit, addPlan, assignPlan, monthPlans, setReflection, toggleHabit } from '../../domain/planner'
 import { validateDiary } from '../../domain/validation'
-import { AuthorizationExpired, backupFiles, backupName } from './cloud'
+import { AuthorizationExpired, backupFiles, backupName, syncFiles } from './cloud'
 import { decryptBackup, encryptBackup } from './crypto'
 import { googleDrive } from './google'
 import { dropbox } from './dropbox'
@@ -220,6 +220,28 @@ describe('cloud storage adapters', () => {
   it('only lists named backups and orders them newest first', () => {
     expect(backupFiles([first, { id: '3', name: 'random.json' }, last]).map((x) => x.id)).toEqual(['2', '1'])
     expect(name).not.toEqual(backupName(new Date('2026-12-03T09:00:00Z')))
+  })
+
+  it('finds sync snapshots through both providers and excludes them from manual backup lists', async () => {
+    const revision = crypto.randomUUID()
+    const parent = crypto.randomUUID()
+    const item = { id: 'snapshot', name: `worday-sync-${revision}.${parent}.json` }
+    const fetch = requests()
+      .mockResolvedValueOnce(Response.json({ files: [first, item] }))
+      .mockResolvedValueOnce(
+        Response.json({
+          entries: [
+            { ...item, '.tag': 'file' },
+            { ...first, '.tag': 'file' },
+          ],
+        }),
+      )
+    const expected = [{ ...item, revision, parents: [parent] }]
+    expect(await googleDrive('test', 60).listSync()).toEqual(expected)
+    expect(new URL(String(fetch.mock.calls[0][0])).searchParams.get('q')).toContain('worday-sync-')
+    expect(await dropbox('test', 60).listSync()).toEqual(expected)
+    expect(backupFiles([first, item])).toEqual([{ ...first, time: Date.parse('2026-12-03T09:00:00Z') }])
+    expect(syncFiles([{ ...item, name: 'some-worday-sync-' + revision + '.json' }])).toEqual([])
   })
 
   it('paginates Google Drive, then creates the folder and an independent file on explicit upload', async () => {

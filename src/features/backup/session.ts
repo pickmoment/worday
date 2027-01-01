@@ -1,4 +1,5 @@
 import { providers, type Cloud, type Provider } from './cloud'
+import { clearSyncCheckpoints } from './sync'
 
 export interface LastBackup {
   provider: Provider
@@ -9,13 +10,23 @@ export interface LastBackup {
 const storageKey = 'worday.lastBackup'
 let cloud: Cloud | undefined
 let last: LastBackup | undefined
+const listeners = new Set<() => void>()
+
+export function subscribeCloud(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
 
 export function getCloud() {
   return cloud
 }
 
 export function setCloud(value?: Cloud) {
+  if (cloud === value) return
   cloud = value
+  for (const listener of listeners) listener()
 }
 
 export function lastBackup(): LastBackup | undefined {
@@ -44,7 +55,8 @@ export function recordBackup(backup: LastBackup) {
 }
 
 export function clearBackupSession() {
-  cloud = undefined
+  setCloud()
+  clearSyncCheckpoints()
   last = undefined
   try {
     localStorage.removeItem(storageKey)
