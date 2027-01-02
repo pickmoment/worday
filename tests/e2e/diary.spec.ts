@@ -227,6 +227,17 @@ test('좁은 화면과 넓은 화면에서 일기와 설정이 화면 폭에 맞
   await page.screenshot({ path: info.outputPath('dark.png'), fullPage: true })
 })
 
+test('설정 본문 위에서 휠을 내리면 설정 창이 스크롤된다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 440 })
+  await page.goto('./')
+  await button(page, '설정').click()
+  const dialog = page.getByRole('dialog', { name: '설정' })
+  await dialog.getByRole('button', { name: '연필', exact: true }).hover()
+  const initialScroll = await dialog.evaluate((el) => el.scrollTop)
+  await page.mouse.wheel(0, 240)
+  await expect.poll(() => dialog.evaluate((el) => el.scrollTop)).toBeGreaterThan(initialScroll)
+})
+
 test('Worday 로고와 설치 아이콘은 오프라인에서도 열리고 로고를 누르면 오늘로 돌아온다', async ({
   page,
   context,
